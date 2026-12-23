@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Criador de Criaturas</title>
+<meta name="claude:search" content="Jogo educativo de genética sobre as leis de Mendel: o aluno cuida de um criadouro de criaturas inventadas, os glupis, cuja cor (azul ou amarelo) e chifre seguem alelos dominantes e recessivos. Para atender os pedidos dos clientes, escolhe o casal, monta o quadro de Punnett, calcula a probabilidade e choca os ovos. Tem cruzamento-teste e diibridismo 9:3:3:1 no nível médio, pontos e explicações.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f2eeff;--ink:#231a3d;--muted:#5e5480;--v:#5b3cc4;--vd:#432a9e;--acc:#ff6b4a;--ok:#22915a;--bad:#d9412f;--line:#d9d1f2;--y:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{background:var(--v);color:#fff}
+.hin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px max(16px,3vw)}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 'Baloo 2',system-ui,sans-serif;color:var(--y);margin:0}
+.sub{font-weight:800;color:#d9cffb}
+.stats{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stats[hidden]{display:none}
+.stat{font-size:14px;font-weight:700;color:#d9cffb}
+.stat b{font:800 24px 'Baloo 2',sans-serif;color:#fff;margin-left:4px}
+.menu{background:transparent;border:2px solid #8a72e0;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:800;color:#fff}
+.menu:hover{border-color:var(--y)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+.order{display:flex;align-items:center;gap:clamp(12px,3vw,28px);background:var(--vd);color:#fff;border-radius:28px;padding:16px clamp(16px,3vw,32px);flex-wrap:wrap}
+.order .who{flex:none;width:clamp(96px,14vw,150px)}
+.bubble{flex:1 1 300px;background:#fff;color:var(--ink);border-radius:22px;padding:14px 20px;position:relative}
+.bubble small{display:block;color:var(--muted);font-weight:800}
+.bubble b{display:block;font:800 clamp(22px,2.8vw,30px)/1.15 'Baloo 2',sans-serif}
+.bubble p{margin:6px 0 0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:14px 0 4px;color:var(--muted);font-weight:700;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:28px;height:28px}
+.legend b{color:var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.steps span{padding:4px 12px;border-radius:99px;background:#e4ddfb;color:var(--muted);font-weight:800;font-size:14px}
+.steps span.on{background:var(--acc);color:#fff}
+.steps span.done{background:#cdebd9;color:var(--ok)}
+.bench{background:#fff;border-radius:28px;padding:clamp(16px,3vw,28px);border:2px solid var(--line)}
+.bench h2{font:800 clamp(24px,3vw,32px)/1.1 'Baloo 2',sans-serif;margin:0 0 6px}
+.bench>p{margin:0 0 14px}
+.q{font-size:18px;font-weight:700}
+.stable{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.cc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px 14px;border:3px solid var(--line);border-radius:22px;background:#faf8ff;font-weight:800;text-align:center}
+.cc:hover:not(:disabled){border-color:var(--acc)}
+.cc.sel{border-color:var(--acc);background:#fff1ec}
+.cc.fix{border-style:dashed;cursor:default}
+.cc svg{width:100px;height:100px}
+.cc .nm{font:800 20px 'Baloo 2',sans-serif}
+.cc .ph{color:var(--muted);font-size:14px;font-weight:700}
+.gen{font:800 20px 'Baloo 2',sans-serif;letter-spacing:.04em;color:var(--v)}
+.couple{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.couple .x{font:800 34px 'Baloo 2',sans-serif;color:var(--acc)}
+.mini{display:flex;align-items:center;gap:8px;background:#faf8ff;border:2px solid var(--line);border-radius:18px;padding:6px 14px 6px 8px}
+.mini svg{width:56px;height:56px}
+.mini div{line-height:1.2}
+.axis{color:var(--muted);font-size:14px;font-weight:700;margin:0 0 8px}
+.pun{display:grid;gap:6px;max-width:560px}
+.pun.big{max-width:720px}
+.gh,.corner{display:grid;place-items:center;font:800 20px 'Baloo 2',sans-serif;color:var(--v);background:#ece6ff;border-radius:12px;min-height:44px;padding:2px 8px}
+.corner{background:transparent;color:var(--acc)}
+.cell{min-height:72px;border-radius:14px;border:2px dashed #b9acec;background:#faf8ff;font:800 24px 'Baloo 2',sans-serif;color:var(--ink)}
+.cell:hover{border-color:var(--acc)}
+.cell.bad{border:2px solid var(--bad);background:#fde6e2}
+.show{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:72px;border-radius:14px;background:#f4fbf6;border:2px solid #cdebd9;font:800 16px 'Baloo 2',sans-serif;padding:4px}
+.show svg{width:38px;height:38px}
+.show.hl{border:3px solid var(--acc);background:#fff1ec}
+.pun.big .show{min-height:60px;font-size:13px}
+.pun.big .show svg{width:30px;height:30px}
+.pun.big .gh{font-size:16px}
+.opt{display:block;width:100%;max-width:560px;text-align:left;min-height:50px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.yes{border-color:var(--ok);background:#dff3e6}
+.opt.no{border-color:var(--bad);background:#fde6e2;text-decoration:line-through;opacity:.7}
+.opt:disabled{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:800}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{margin-top:16px;padding:14px 18px;border-radius:18px;max-width:760px}
+.fb p{margin:6px 0}
+.fb.good{background:#dff3e6}
+.fb.bad{background:#fde6e2}
+.fb.info{background:#ece6ff}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.nest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px}
+.egg{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px;border-radius:18px;padding:6px 4px;border:3px solid transparent}
+.egg svg{width:100%;max-width:100px;height:auto}
+.egg.hit{border-color:var(--acc);background:#fff1ec}
+.egg .gen{font-size:16px}
+.pop svg{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--vd);border-radius:32px;padding:18px;display:flex;justify-content:center;align-items:flex-end;gap:4px}
+.scene svg{width:33%;height:auto}
+.intro h2{font:800 clamp(32px,4.4vw,48px)/1.05 'Baloo 2',sans-serif;margin:0 0 12px}
+.intro p{font-size:17px;margin:0 0 10px}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+@media(max-width:520px){.lvs{grid-template-columns:minmax(0,1fr)}.nest{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:16px 18px;border-radius:22px;border:2px solid var(--line);background:#fff}
+.lvb:hover{border-color:var(--acc)}
+.lvb b{font:800 28px 'Baloo 2',sans-serif;color:var(--v)}
+.lvb span{color:var(--muted)}
+.stars{display:flex;gap:8px;margin:8px 0}.stars svg{width:54px;height:54px}
+.recap{padding-left:20px}.recap li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>Criador de Criaturas</h1>
+  <span class="sub" id="sub"></span>
+  <div class="stats" id="stats" hidden>
+    <span class="stat">Pontos<b id="pts">0</b></span>
+    <button class="menu" data-menu>Menu</button>
+  </div>
+</div></header>
+<main id="main" class="wrap"><p>Abrindo o criadouro…</p></main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- Genética ---------- */
+const TR = ['A', 'C'];
+const traits = g => TR.filter(T => g.toUpperCase().includes(T));
+const alle = (g, T) => [...g].filter(c => c.toUpperCase() === T);
+const normPair = (T, p) => { const k = p.filter(c => c === T).length; return T.repeat(k) + T.toLowerCase().repeat(2 - k); };
+const pGive = (g, T) => alle(g, T).filter(c => c !== T).length / 2;
+const pRec = (g1, g2, T) => pGive(g1, T) * pGive(g2, T);
+const pTrait = (g1, g2, T, m) => m === 'r' ? pRec(g1, g2, T) : 1 - pRec(g1, g2, T);
+const chance = (g1, g2, alvo) => Object.entries(alvo).reduce((p, [T, m]) => p * pTrait(g1, g2, T, m), 1);
+const gam = g => traits(g).reduce((acc, T) => acc.flatMap(a => alle(g, T).map(x => a + x)), ['']);
+const combine = (ts, r, c) => ts.map((T, i) => normPair(T, [r[i], c[i]])).join('');
+const child = (g1, g2) => traits(g1 + g2).map(T => normPair(T, [pick(alle(g1, T)), pick(alle(g2, T))])).join('');
+const azul = g => !/a/i.test(g) || g.includes('A');
+const chifre = g => g.includes('C');
+const hasC = g => /c/i.test(g);
+const matches = (g, alvo) => Object.entries(alvo).every(([T, m]) => (g.includes(T) ? 'd' : 'r') === m);
+const phTxt = g => [/a/i.test(g) ? (azul(g) ? 'azul' : 'amarelo') : '', hasC(g) ? (chifre(g) ? 'com chifre' : 'sem chifre') : ''].filter(Boolean).join(', ');
+const NOMES = { A: ['azul', 'amarelo'], C: ['com chifre', 'sem chifre'] };
+const alvoTxt = alvo => Object.entries(alvo).map(([T, m]) => NOMES[T][m === 'd' ? 0 : 1]).join(' e ');
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const frac = p => { const n = Math.round(p * 16); if (!n) return '0'; if (n === 16) return '1'; const d = gcd(n, 16); return `${n / d}/${16 / d}`; };
+const pct = p => { const v = p * 100; return Number.isInteger(v) ? v + '%' : '≈ ' + Math.round(v) + '%'; };
+const fr = p => p === 0 ? '0%' : p === 1 ? '100%' : `${frac(p)} (${pct(p)})`;
+const same = (a, b) => Math.abs(a - b) < 1e-9;
+
+/* ---------- Desenhos ---------- */
+const COR = { az: ['#4b8df8', '#2a5fc4', '#b4d1ff'], am: ['#ffcf3f', '#c99a00', '#fff1b8'] };
+function glupi(g) {
+  const [f, d, b] = azul(g) ? COR.az : COR.am;
+  const h = chifre(g) ? `<path d="M42 32 L33 6 L54 26 Z" fill="#fff3d6" stroke="#b08a4a" stroke-width="3" stroke-linejoin="round"/><path d="M78 32 L87 6 L66 26 Z" fill="#fff3d6" stroke="#b08a4a" stroke-width="3" stroke-linejoin="round"/>` : '';
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="36" ry="5" fill="#231a3d" opacity=".13"/><ellipse cx="43" cy="104" rx="11" ry="7" fill="${d}"/><ellipse cx="77" cy="104" rx="11" ry="7" fill="${d}"/>${h}<path d="M60 22 C92 22 104 50 102 74 C100 98 84 106 60 106 C36 106 20 98 18 74 C16 50 28 22 60 22 Z" fill="${f}" stroke="${d}" stroke-width="3"/><ellipse cx="60" cy="84" rx="24" ry="17" fill="${b}"/><path d="M30 50 Q36 34 52 29" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="46" cy="56" r="10" fill="#fff"/><circle cx="74" cy="56" r="10" fill="#fff"/><circle cx="48" cy="58" r="5" fill="#231a3d"/><circle cx="76" cy="58" r="5" fill="#231a3d"/><circle cx="50" cy="56" r="1.8" fill="#fff"/><circle cx="78" cy="56" r="1.8" fill="#fff"/><ellipse cx="34" cy="70" rx="6" ry="4" fill="#ff7a9a" opacity=".55"/><ellipse cx="86" cy="70" rx="6" ry="4" fill="#ff7a9a" opacity=".55"/><path d="M52 72 Q60 80 68 72" stroke="#231a3d" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+}
+function mini(g) {
+  const [f, d] = azul(g) ? COR.az : COR.am;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${chifre(g) ? '<path d="M12 13 L8 2 L18 9 Z M28 13 L32 2 L22 9 Z" fill="#fff3d6" stroke="#b08a4a" stroke-width="1.6" stroke-linejoin="round"/>' : ''}<circle cx="20" cy="23" r="14" fill="${f}" stroke="${d}" stroke-width="2"/><circle cx="15" cy="21" r="2.8" fill="#231a3d"/><circle cx="25" cy="21" r="2.8" fill="#231a3d"/></svg>`;
+}
+const EGG = '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="28" ry="5" fill="#231a3d" opacity=".13"/><path d="M60 14 C84 14 98 52 98 74 C98 96 82 108 60 108 C38 108 22 96 22 74 C22 52 36 14 60 14Z" fill="#fff8ec" stroke="#d9c2a0" stroke-width="3"/><circle cx="46" cy="50" r="6" fill="#d8ccf7"/><circle cx="74" cy="70" r="8" fill="#d8ccf7"/><circle cx="52" cy="88" r="5" fill="#d8ccf7"/><path d="M38 42 Q44 28 56 23" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>';
+
+/* ---------- Pedidos ---------- */
+const PASSO = { pais: 'Escolha o casal', punnett: 'Quadro de Punnett', chance: 'Calcule a chance', ovos: 'Chocar os ovos', pergunta: 'Pergunta do cliente' };
+const LV = {
+  f: { nome: 'fácil', m: [
+    { cg: 'aacc', ped: 'Quero um filhote amarelo!', alvo: { A: 'r' }, t: 'A', passos: ['pais', 'punnett', 'chance', 'ovos'],
+      dica: 'Amarelo é recessivo: o filhote precisa ser aa.',
+      est: [['Bolinha', 'AA'], ['Faísca', 'Aa'], ['Pipoca', 'Aa'], ['Jujuba', 'aa']],
+      tip: 'Para nascer amarelo (aa), cada pai precisa passar um alelo a. O aa sempre passa a, o Aa passa a metade das vezes e o AA nunca passa.' },
+    { cg: 'AACC', ped: 'Quero um filhote azul. Com certeza absoluta!', alvo: { A: 'd' }, t: 'A', passos: ['pais', 'punnett', 'chance', 'ovos'],
+      dica: 'Azul é dominante: basta um alelo A para o filhote ser azul.',
+      est: [['Nuvem', 'Aa'], ['Sushi', 'aa'], ['Trovão', 'AA'], ['Mel', 'aa']],
+      tip: 'Um pai AA sempre passa o alelo A. Como A domina, todos os filhotes saem azuis, seja qual for o outro pai.' },
+    { cg: 'AAcc', ped: 'Quero um filhote sem chifre.', alvo: { C: 'r' }, t: 'C', passos: ['pais', 'punnett', 'chance', 'ovos'],
+      dica: 'Sem chifre é recessivo: o filhote precisa ser cc.',
+      est: [['Biscoito', 'Cc'], ['Fofura', 'CC'], ['Tampinha', 'Cc'], ['Pingo', 'CC']],
+      tip: 'Ninguém aqui é cc. O único jeito é cruzar dois Cc: cada um passa c metade das vezes, e a chance de os dois passarem c é 1/2 × 1/2 = 1/4.' },
+    { cg: 'aaCC', ped: 'Quero um filhote com chifre.', alvo: { C: 'd' }, t: 'C', passos: ['pais', 'punnett', 'chance', 'ovos'],
+      dica: 'Com chifre é dominante: basta um alelo C.',
+      est: [['Cometa', 'cc'], ['Quindim', 'Cc'], ['Bolacha', 'cc'], ['Rabanete', 'cc']],
+      tip: 'Só o Quindim tem o alelo C, e ele passa C metade das vezes. Dois cc nunca têm filhote com chifre: não têm C para passar.' },
+    { cg: 'AaCc', ped: 'Meus dois glupis azuis tiveram um filhote amarelo! Como pode?', alvo: { A: 'r' }, t: 'A', passos: ['pergunta', 'punnett', 'chance', 'ovos'],
+      fixo: [['Gelinho', 'Aa'], ['Paçoca', 'Aa']], masc: true,
+      q: { t: 'Dois glupis azuis tiveram um filhote amarelo. Quais são os alelos dos pais?', o: [['Aa e Aa'], ['AA e AA', 'Um AA só passa A. Com dois AA, todos os filhotes seriam AA e azuis.'], ['AA e Aa', 'O AA sempre passa A, então o filhote teria pelo menos um A e seria azul.'], ['aa e aa', 'Quem é aa é amarelo, mas os dois pais são azuis.']],
+        why: 'O filhote amarelo é aa: recebeu um a de cada pai. Como os pais são azuis, cada um tem um A e um a escondido. Foi o que Mendel viu nas ervilhas: uma característica some numa geração e volta na seguinte.' } }
+  ] },
+  m: { nome: 'médio', m: [
+    { cg: 'aacc', ped: 'Quero um filhote sem chifre.', alvo: { C: 'r' }, t: 'C', passos: ['pais', 'punnett', 'chance', 'ovos'],
+      est: [['Rojão', 'Cc'], ['Bombom', 'CC'], ['Chiclete', 'Cc'], ['Paçoca', 'cc']],
+      tip: 'Para nascer cc, os dois pais precisam passar c. O cc sempre passa c e o Cc, metade das vezes. Cc × cc dá 1/2; Cc × Cc dá só 1/4.' },
+    { cg: 'AACC', ped: 'Meu Trovão é azul. Ele é AA ou Aa? Descubra!', passos: ['pais', 'ovos', 'pergunta'],
+      teste: ['Trovão', 'Aa'], est: [['Lua', 'AA'], ['Brisa', 'Aa'], ['Caju', 'aa']],
+      q: { t: 'Nasceram filhotes amarelos. O que isso revela sobre o Trovão?', o: [['Ele é Aa'], ['Ele é AA', 'Um AA só passa A: com o Caju (aa), todos os filhotes seriam Aa e azuis.'], ['Não dá para saber', 'Dá sim! O filhote amarelo é aa: recebeu um a do Caju e outro a do Trovão.']],
+        why: 'O filhote amarelo (aa) recebeu um a de cada pai, então o Trovão tem um a escondido: é Aa. Esse é o cruzamento-teste, que Mendel usava para descobrir os alelos de uma planta: cruzar com o recessivo, que só passa a.' } },
+    { cg: 'aaCC', ped: 'Quero um filhote azul e sem chifre.', alvo: { A: 'd', C: 'r' }, passos: ['pais', 'chance', 'ovos'],
+      est: [['Pipoca', 'AaCc'], ['Torresmo', 'AACC'], ['Gelinho', 'AaCc'], ['Pudim', 'aacc']],
+      tip: 'Pense em cada característica separada e multiplique. O Torresmo (CC) nunca passa c, então com ele nunca nasce sem chifre. Um AaCc × Pudim dá azul 1/2 × sem chifre 1/2 = 1/4.' },
+    { cg: 'Aacc', ped: 'Quero um filhote amarelo com chifre.', alvo: { A: 'r', C: 'd' }, passos: ['chance', 'ovos'],
+      fixo: [['Bolota', 'AaCc'], ['Tapioca', 'AaCc']],
+      nota: 'Bolota e Tapioca são AaCc, como as ervilhas que Mendel cruzou na segunda geração. Com duas características, o quadro tem 16 casas.' },
+    { cg: 'AACc', ped: 'Quero um filhote amarelo e sem chifre.', alvo: { A: 'r', C: 'r' }, passos: ['pais', 'chance', 'ovos'],
+      est: [['Fubá', 'AaCc'], ['Cocada', 'AACc'], ['Quiabo', 'Aacc'], ['Canjica', 'aaCc']],
+      tip: 'O Cocada (AA) nunca passa a: com ele, nunca nasce amarelo. Quiabo × Canjica dá amarelo 1/2 × sem chifre 1/2 = 1/4. O Fubá com qualquer um dá só 1/8.' }
+  ] }
+};
+const stepMax = s => s === 'ovos' ? 0 : 100;
+const MAX = lv => LV[lv].m.reduce((t, m) => t + m.passos.reduce((u, s) => u + stepMax(s), 0), 0);
+
+/* ---------- Estado ---------- */
+let S = null, hatchT = null;
+const M = () => LV[S.lv].m[S.mi];
+const step = () => M().passos[S.st];
+
+function newGame(lv) { S = { lv, mi: 0, score: 0, menu: false, end: false }; startMission(); render(); scrollTo({ top: 0 }); }
+function startMission() {
+  const m = M();
+  S.st = 0; S.rev = !m.masc && !m.teste;
+  if (m.fixo) { S.pair = m.fixo.map(x => x[1]); S.names = m.fixo.map(x => x[0]); } else { S.pair = null; S.names = null; }
+  resetStep();
+}
+function resetStep() {
+  S.sel = []; S.wrong = []; S.note = ''; S.ok = false; S.pts = 0; S.cells = []; S.lk = []; S.bad = []; S.tries = 0; S.fbp = null;
+  S.eggs = []; S.shown = 0; S.order = []; S.opts = [];
+  const m = M(), s = step();
+  if (s === 'pergunta') S.order = sh(m.q.o.map((_, i) => i));
+  if (s === 'chance') {
+    const c = chance(S.pair[0], S.pair[1], m.alvo);
+    if (traits(S.pair[0]).length === 1) S.opts = [0, .25, .5, .75, 1];
+    else S.opts = [c, ...sh([0, 1 / 16, 1 / 8, 3 / 16, 1 / 4, 3 / 8, 1 / 2, 9 / 16, 3 / 4].filter(x => !same(x, c))).slice(0, 4)].sort((a, b) => a - b);
+  }
+}
+function nextStep() {
+  stopHatch();
+  if (S.st < M().passos.length - 1) { S.st++; resetStep(); }
+  else if (S.mi < LV[S.lv].m.length - 1) { S.mi++; startMission(); }
+  else S.end = true;
+  render(); scrollTo({ top: 0, behavior: 'smooth' });
+}
+function add(p) { S.pts = p; S.score += p; }
+
+function pickCard(i) {
+  if (S.fbp) return;
+  const max = M().teste ? 1 : 2;
+  if (S.sel.includes(i)) S.sel = S.sel.filter(x => x !== i);
+  else { S.sel.push(i); if (S.sel.length > max) S.sel.shift(); }
+  render();
+}
+function bestPair(m) {
+  let b = 0, who = [];
+  for (let i = 0; i < m.est.length; i++) for (let j = i + 1; j < m.est.length; j++) {
+    const c = chance(m.est[i][1], m.est[j][1], m.alvo);
+    if (c > b + 1e-9) { b = c; who = [[i, j]]; } else if (same(c, b)) who.push([i, j]);
+  }
+  return { b, who };
+}
+function cross() {
+  const m = M();
+  if (m.teste) {
+    const k = S.sel[0], g = m.est[k][1];
+    const p = g === 'aa' ? 100 : g === 'Aa' ? 40 : 0; add(p);
+    const rec = m.est.findIndex(x => x[1] === 'aa');
+    S.fbp = { good: p === 100, txt: p === 100 ? 'Perfeito! Cruzar com um amarelo (aa) é o jeito certo de descobrir.' : g === 'AA' ? 'Com um AA, todos os filhotes sairiam azuis de qualquer jeito, e você não descobriria nada.' : 'Com um Aa até daria, mas fica difícil saber de quem veio cada a. O certo é cruzar com o recessivo (aa), que só passa a.',
+      more: `Vamos cruzar o ${m.teste[0]} com ${m.est[rec][0]} (aa). Se o ${m.teste[0]} tiver um a escondido, podem nascer filhotes amarelos.` };
+    S.pair = [m.teste[1], 'aa']; S.names = [m.teste[0], m.est[rec][0]];
+  } else {
+    const [i, j] = S.sel, c = chance(m.est[i][1], m.est[j][1], m.alvo), { b, who } = bestPair(m);
+    const p = same(c, b) ? 100 : c === 0 ? 0 : Math.max(20, Math.round(100 * c / b)); add(p);
+    const bn = who.map(([x, y]) => `${m.est[x][0]} × ${m.est[y][0]}`).join(' ou ');
+    S.fbp = { good: p === 100, txt: p === 100 ? `Ótima escolha! É o casal com a maior chance: ${fr(c)}.` : `Com esse casal, a chance de um filhote ${alvoTxt(m.alvo)} é ${fr(c)}.${c === 0 ? ' Com ele o pedido é impossível!' : ''} O melhor casal era ${bn}, com ${fr(b)}.`, more: m.tip };
+    S.pair = [m.est[i][1], m.est[j][1]]; S.names = [m.est[i][0], m.est[j][0]];
+  }
+  render();
+}
+function cellClick(k) {
+  if (S.ok || S.lk[k]) return;
+  const t = M().t, o = [t + t, t + t.toLowerCase(), t.toLowerCase() + t.toLowerCase()];
+  S.cells[k] = o[(o.indexOf(S.cells[k]) + 1) % 3]; S.bad[k] = false; render();
+}
+function checkPun() {
+  const G1 = gam(S.pair[0]), G2 = gam(S.pair[1]), ts = traits(S.pair[0] + S.pair[1]);
+  let bad = 0;
+  G1.forEach((r, i) => G2.forEach((c, j) => { const k = i * G2.length + j; if (S.lk[k]) return; if (S.cells[k] === combine(ts, r, c)) S.lk[k] = true; else { S.bad[k] = true; bad++; } }));
+  if (!S.tries) S.firstBad = bad;
+  S.tries++;
+  if (!bad) { S.ok = true; add(Math.max(20, 100 - 25 * S.firstBad)); }
+  S.note = bad ? `${bad > 1 ? `${bad} casas estão erradas` : '1 casa está errada'}. Cada casa junta o alelo da linha com o da coluna. Escreva o maiúsculo primeiro.` : '';
+  render();
+}
+function answerChance(i) {
+  if (S.ok || S.wrong.includes(i)) return;
+  const m = M(), c = chance(S.pair[0], S.pair[1], m.alvo);
+  if (same(S.opts[i], c)) { S.ok = true; add(Math.max(20, 100 - 40 * S.wrong.length)); S.note = ''; }
+  else { S.wrong.push(i); S.note = explain(); }
+  render();
+}
+function explain() {
+  const m = M(), [g1, g2] = S.pair, ent = Object.entries(m.alvo);
+  if (traits(g1).length === 1) {
+    const G1 = gam(g1), G2 = gam(g2), ts = traits(g1 + g2);
+    const k = G1.flatMap(r => G2.map(c => combine(ts, r, c))).filter(g => matches(g, m.alvo)).length;
+    return `Conte no quadro: ${k} das 4 casas dão filhote ${alvoTxt(m.alvo)}. Então a chance é ${k}/4.`;
+  }
+  const parts = ent.map(([T, md]) => [NOMES[T][md === 'd' ? 0 : 1], pTrait(g1, g2, T, md)]);
+  return `Pense em cada característica separada. ${parts.map(([n, p]) => `Chance de ${n}: ${frac(p)}.`).join(' ')} As duas juntas (multiplique): ${parts.map(p => frac(p[1])).join(' × ')} = ${frac(chance(g1, g2, m.alvo))}. No quadro, isso é ${Math.round(chance(g1, g2, m.alvo) * 16)} das 16 casas.`;
+}
+function answerQ(i) {
+  if (S.ok || S.wrong.includes(i)) return;
+  const q = M().q;
+  if (i === 0) { S.ok = true; S.rev = true; add(Math.max(20, 100 - 40 * S.wrong.length)); S.note = ''; }
+  else { S.wrong.push(i); S.note = q.o[i][1]; }
+  render();
+}
+function hatch() {
+  if (S.eggs.length) return;
+  const m = M();
+  do { S.eggs = Array.from({ length: 8 }, () => child(S.pair[0], S.pair[1])); } while (m.teste && !S.eggs.some(g => !azul(g)));
+  S.shown = 0; render();
+  stopHatch();
+  hatchT = setInterval(() => { S.shown++; render(); if (S.shown >= 8) stopHatch(); }, 380);
+}
+function stopHatch() { if (hatchT) { clearInterval(hatchT); hatchT = null; } }
+
+/* ---------- Telas ---------- */
+const maskG = g => /A/.test(g) ? 'A?' : g;
+function couple() {
+  return `<div class="couple">${[0, 1].map(i => `<div class="mini">${glupi(S.pair[i])}<div><b>${S.names[i]}</b><br><span class="gen">${(!S.rev && (M().masc || (M().teste && i === 0))) ? maskG(S.pair[i]) : S.pair[i]}</span></div></div>`).join('<span class="x">×</span>')}</div>`;
+}
+function legend() {
+  return `<div class="legend"><span>${mini('AAcc')}<b>A</b> = azul (domina)</span><span>${mini('aacc')}<b>a</b> = amarelo</span><span>${mini('AACC')}<b>C</b> = com chifre (domina)</span><span>${mini('AAcc')}<b>c</b> = sem chifre</span></div>`;
+}
+function punGrid(edit, hl) {
+  const [g1, g2] = S.pair, G1 = gam(g1), G2 = gam(g2), ts = traits(g1 + g2), n = G2.length, alvo = M().alvo;
+  let h = `<p class="axis">Linhas: gametas de ${S.names[0]} · colunas: gametas de ${S.names[1]}</p><div class="pun ${n > 2 ? 'big' : ''}" style="grid-template-columns:auto repeat(${n},minmax(0,1fr))"><div class="corner">×</div>${G2.map(x => `<div class="gh">${x}</div>`).join('')}`;
+  G1.forEach((r, i) => {
+    h += `<div class="gh">${r}</div>`;
+    G2.forEach((c, j) => {
+      const k = i * n + j, g = combine(ts, r, c);
+      if (edit && !S.lk[k]) h += `<button class="cell ${S.bad[k] ? 'bad' : ''}" data-cell="${k}" aria-label="Casa ${r} com ${c}">${S.cells[k] || '?'}</button>`;
+      else h += `<div class="show ${hl && alvo && matches(g, alvo) ? 'hl' : ''}">${mini(g)}${g}</div>`;
+    });
+  });
+  return h + '</div>';
+}
+function fb() {
+  if (S.note) return `<div class="fb bad"><b>Ainda não.</b><p>${S.note}</p></div>`;
+  return '';
+}
+const nextBtn = (txt) => `<div class="tools"><button class="btn" data-next>${txt}</button></div>`;
+const nextTxt = () => S.st < M().passos.length - 1 ? 'Próximo passo' : S.mi < LV[S.lv].m.length - 1 ? 'Próximo pedido' : 'Ver meu resultado';
+
+function paisV() {
+  const m = M(), t = !!m.teste;
+  const card = (c, i, fix) => `<button class="cc ${S.sel.includes(i) ? 'sel' : ''} ${fix ? 'fix' : ''}" ${fix ? 'disabled' : `data-pick="${i}"`} ${S.fbp && !fix ? 'disabled' : ''}>${glupi(c[1])}<span class="nm">${c[0]}</span><span class="ph">${phTxt(c[1])}</span><span class="gen">${fix ? 'A?' : c[1]}</span></button>`;
+  const cards = (t ? card(m.teste, -1, true) : '') + m.est.map((c, i) => card(c, i, false)).join('');
+  const need = t ? 1 : 2, ready = S.sel.length === need;
+  const btxt = ready ? (t ? `Cruzar ${m.teste[0]} × ${m.est[S.sel[0]][0]}` : `Cruzar ${m.est[S.sel[0]][0]} × ${m.est[S.sel[1]][0]}`) : (t ? 'Escolha 1 parceiro para o Trovão' : `Escolha ${need - S.sel.length} ${need - S.sel.length > 1 ? 'glupis' : 'glupi'}`);
+  return `<h2>${t ? 'Com quem cruzar o Trovão?' : 'Escolha o casal'}</h2>
+<p>${t ? 'O Trovão é azul, mas você não sabe se ele é AA ou Aa. Escolha o parceiro que vai revelar a resposta.' : `Toque em dois glupis do criadouro. Escolha o casal com a <b>maior chance</b> de ter um filhote ${alvoTxt(m.alvo)}.`}</p>
+<div class="stable">${cards}</div>
+${S.fbp ? `<div class="fb ${S.fbp.good ? 'good' : 'info'}"><b>${S.fbp.good ? `+${S.pts} pontos` : `+${S.pts} pontos`}</b><p>${S.fbp.txt}</p><p>${S.fbp.more}</p>${nextBtn('Continuar')}</div>` : `<div class="tools"><button class="btn" data-cross ${ready ? '' : 'disabled'}>${btxt}</button></div>`}`;
+}
+function punV() {
+  const t = M().t;
+  return `<h2>Monte o quadro de Punnett</h2>
+<p>Cada pai passa só um alelo para o filhote. Toque em cada casa até aparecer o par certo (${t}${t}, ${t}${t.toLowerCase()} ou ${t.toLowerCase()}${t.toLowerCase()}).</p>
+${couple()}${punGrid(true, false)}
+${S.ok ? `<div class="fb good"><b>Quadro certo! +${S.pts} pontos</b><p>Cada casa é um jeito possível de os alelos se juntarem, e todas têm a mesma chance. Esta é a 1ª lei de Mendel: os dois alelos se separam, e cada gameta leva só um.</p>${nextBtn('Próximo passo')}</div>` : `<div class="tools"><button class="btn" data-checkpun ${S.cells.filter(Boolean).length >= gam(S.pair[0]).length * gam(S.pair[1]).length ? '' : 'disabled'}>Conferir quadro</button></div>${fb()}`}`;
+}
+function chanceV() {
+  const m = M(), c = chance(S.pair[0], S.pair[1], m.alvo), di = traits(S.pair[0]).length > 1;
+  const opts = S.opts.map((v, i) => { const cl = S.ok && same(v, c) ? 'yes' : S.wrong.includes(i) ? 'no' : ''; return `<button class="opt ${cl}" data-ch="${i}" ${S.ok || cl ? 'disabled' : ''}>${fr(v)}</button>`; }).join('');
+  return `<h2>Calcule a chance</h2>${m.nota ? `<p>${m.nota}</p>` : ''}
+<div class="two"><div>${couple()}${punGrid(false, S.ok)}</div>
+<div><p class="q">Qual é a chance de nascer um filhote ${alvoTxt(m.alvo)}?</p>${opts}
+${S.ok ? `<div class="fb good"><b>Acertou! +${S.pts} pontos</b><p>${di ? `Pela 2ª lei de Mendel, cor e chifre são herdados de forma independente: multiplicamos as chances. As casas destacadas são os filhotes ${alvoTxt(m.alvo)}.` : `As casas destacadas são os filhotes ${alvoTxt(m.alvo)}. Cada casa vale 1/4 da chance.`}</p>${nextBtn('Chocar os ovos')}</div>` : fb()}</div></div>`;
+}
+function ovosV() {
+  const m = M(), done = S.eggs.length && S.shown >= 8;
+  const nest = (S.eggs.length ? S.eggs : Array(8).fill(null)).map((g, i) => {
+    if (!g || i >= S.shown) return `<div class="egg">${EGG}<span>&nbsp;</span></div>`;
+    return `<div class="egg ${m.alvo && matches(g, m.alvo) ? 'hit' : ''} ${i === S.shown - 1 ? 'pop' : ''}">${glupi(g)}<span class="gen">${g}</span><span>${phTxt(g)}</span></div>`;
+  }).join('');
+  let sum = '';
+  if (done) {
+    if (m.alvo) {
+      const k = S.eggs.filter(g => matches(g, m.alvo)).length, c = chance(S.pair[0], S.pair[1], m.alvo);
+      sum = `<div class="fb ${k ? 'good' : 'info'}"><b>${k ? `Pedido entregue! ${k} dos 8 filhotes ${k > 1 ? 'atendem' : 'atende'} ao pedido.` : 'Nenhum dos 8 filhotes atende ao pedido desta vez.'}</b><p>A chance era ${fr(c)}, então o esperado era cerca de ${+(c * 8).toFixed(1)} em 8. Probabilidade não é garantia: com poucos filhotes, o resultado varia. Mendel contou milhares de ervilhas para ver as proporções aparecerem.</p>${nextBtn(nextTxt())}</div>`;
+    } else {
+      const am = S.eggs.filter(g => !azul(g)).length;
+      sum = `<div class="fb info"><b>Nasceram ${8 - am} azuis e ${am} ${am > 1 ? 'amarelos' : 'amarelo'}.</b><p>Olhe bem para os filhotes amarelos e responda à pergunta do cliente.</p>${nextBtn('Responder')}</div>`;
+    }
+  }
+  return `<h2>Chocar os ovos</h2><p>${S.names[0]} e ${S.names[1]} botaram 8 ovos. Cada filhote recebe, ao acaso, um alelo de cada pai.</p>
+${couple()}<div class="nest" id="nest">${nest}</div>
+${S.eggs.length ? '' : '<div class="tools"><button class="btn" data-hatch>Chocar os 8 ovos</button></div>'}${sum}`;
+}
+function perguntaV() {
+  const m = M(), q = m.q;
+  const opts = S.order.map(i => { const cl = S.ok && i === 0 ? 'yes' : S.wrong.includes(i) ? 'no' : ''; return `<button class="opt ${cl}" data-q="${i}" ${S.ok || cl ? 'disabled' : ''}>${q.o[i][0]}</button>`; }).join('');
+  return `<h2>Pergunta do cliente</h2>${couple()}<p class="q">${q.t}</p>${opts}
+${S.ok ? `<div class="fb good"><b>Isso mesmo! +${S.pts} pontos</b><p>${q.why}</p>${nextBtn(nextTxt())}</div>` : fb()}`;
+}
+function missionV() {
+  const m = M(), lv = LV[S.lv];
+  const steps = m.passos.map((p, i) => `<span class="${i === S.st ? 'on' : i < S.st ? 'done' : ''}">${PASSO[p]}</span>`).join('');
+  const body = { pais: paisV, punnett: punV, chance: chanceV, ovos: ovosV, pergunta: perguntaV }[step()]();
+  return `<section class="order"><div class="who">${glupi(m.cg)}</div><div class="bubble"><small>Pedido ${S.mi + 1} de ${lv.m.length}</small><b>${m.ped}</b>${m.dica ? `<p>${m.dica}</p>` : ''}</div></section>
+${legend()}<div class="steps">${steps}</div><section class="bench">${body}</section>`;
+}
+function introV() {
+  return `<div class="hero"><div class="scene">${glupi('AaCc')}${glupi('aacc')}${glupi('Aacc')}</div>
+<div class="intro"><h2>Bem-vindo ao criadouro!</h2>
+<p>Os glupis são criaturas que seguem as leis de Mendel. Cada glupi tem <b>dois alelos</b> para cada característica: um veio de cada pai.</p>
+<p><b>A</b> (azul) domina <b>a</b> (amarelo), e <b>C</b> (com chifre) domina <b>c</b> (sem chifre). Um glupi Aa é azul, mas guarda um a escondido!</p>
+<p>Atenda os pedidos dos clientes: escolha o casal, monte o quadro de Punnett, calcule a chance e choque os ovos.</p></div></div>
+<div class="lvs">
+<button class="lvb" data-lv="f"><b>Fácil</b><span>5 pedidos com uma característica por vez: dominante, recessivo e a proporção 3 para 1 (1ª lei de Mendel).</span></button>
+<button class="lvb" data-lv="m"><b>Médio</b><span>5 pedidos com cruzamento-teste e duas características ao mesmo tempo, com quadro de 16 casas (2ª lei de Mendel).</span></button>
+</div>${S && !S.end ? '<button class="btn alt" data-close>Voltar ao jogo</button>' : ''}`;
+}
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z" fill="${on ? '#ffd23f' : 'none'}" stroke="#c99a00" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function endV() {
+  const mx = MAX(S.lv), pc = S.score / mx, st = pc >= .85 ? 3 : pc >= .6 ? 2 : 1, other = S.lv === 'f' ? 'm' : 'f';
+  const l = ['Cada característica é definida por um par de alelos, um de cada pai.', 'O alelo dominante (letra maiúscula) aparece mesmo sozinho; o recessivo (minúscula) só aparece em dose dupla: aa.', '1ª lei de Mendel: os dois alelos se separam na formação dos gametas, e cada gameta leva só um.', 'Aa × Aa dá 3 dominantes para 1 recessivo: 1/4 de chance de nascer aa.', 'Probabilidade não é garantia: com poucos filhotes, o resultado pode fugir da proporção.'];
+  if (S.lv === 'm') l.push('Cruzamento-teste: cruzar com o recessivo (aa) revela se um dominante é AA ou Aa.', '2ª lei de Mendel: características diferentes são herdadas de forma independente, então multiplicamos as chances. AaCc × AaCc dá a proporção 9:3:3:1.');
+  return `<div class="hero"><div class="scene">${glupi('AACC')}${glupi('aaCc')}${glupi('Aacc')}</div>
+<div class="intro"><h2>Criadouro de sucesso!</h2><div class="stars" aria-label="${st} de 3 estrelas">${[0, 1, 2].map(i => star(i < st)).join('')}</div>
+<p><b>${S.score} de ${mx} pontos</b> no nível ${LV[S.lv].nome}.</p></div></div>
+<h2>O que você aprendeu</h2><ul class="recap">${l.map(x => `<li>${x}</li>`).join('')}</ul>
+<div class="tools"><button class="btn" data-lv="${S.lv}">Jogar de novo</button><button class="btn alt" data-lv="${other}">Jogar o nível ${LV[other].nome}</button></div>`;
+}
+function render() {
+  const play = S && !S.menu && !S.end;
+  $('stats').hidden = !S || S.menu;
+  $('sub').textContent = play ? `Nível ${LV[S.lv].nome}` : '';
+  if (S) $('pts').textContent = S.score;
+  $('main').innerHTML = !S || S.menu ? introV() : S.end ? endV() : missionV();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-lv],[data-menu],[data-close],[data-pick],[data-cross],[data-cell],[data-checkpun],[data-ch],[data-q],[data-hatch],[data-next]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.lv) { newGame(d.lv); return; }
+  if ('menu' in d) { if (S) { S.menu = true; render(); } return; }
+  if ('close' in d) { if (S) { S.menu = false; if (S.eggs.length) { stopHatch(); S.shown = 8; } render(); } return; }
+  if (!S || S.menu || S.end) return;
+  if (d.pick != null) pickCard(+d.pick);
+  else if ('cross' in d) cross();
+  else if (d.cell != null) cellClick(+d.cell);
+  else if ('checkpun' in d) checkPun();
+  else if (d.ch != null) answerChance(+d.ch);
+  else if (d.q != null) answerQ(+d.q);
+  else if ('hatch' in d) hatch();
+  else if ('next' in d) nextStep();
+});
+
+window.claude?.hot?.snapshot(() => S);
+const boot = d => { if (d && d.lv && LV[d.lv]) { S = d; if (S.eggs && S.eggs.length) S.shown = 8; } render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

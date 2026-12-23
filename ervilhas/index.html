@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de Ervilhas</title>
+<meta name="claude:search" content="Jogo educativo de genética em que o aluno refaz os experimentos de Mendel com ervilhas: escolhe os gametas, monta o quadro de Punnett, prevê quantas sementes verdes ou rugosas vão nascer e planta um canteiro de 100 sementes para comparar com a previsão e com os números reais de Mendel. Tem 1ª lei (3:1), cruzamento-teste e diibridismo (9:3:3:1), níveis fácil e médio e pontos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef6e4;--ink:#1c2b18;--muted:#52634a;--g:#1f5130;--gd:#173d24;--y:#f5c518;--acc:#e0633a;--ok:#1f8a4c;--bad:#cf3f2c;--line:#cfe0bd;--soil:#8a5a32}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{background:var(--g);color:#fff}
+.hin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px max(16px,3vw)}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 'Baloo 2',system-ui,sans-serif;color:var(--y);margin:0}
+.sub{font-weight:800;color:#cfe5c8}
+.stats{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stats[hidden]{display:none}
+.stat{font-size:14px;font-weight:700;color:#cfe5c8}
+.stat b{font:800 24px 'Baloo 2',sans-serif;color:#fff;margin-left:4px}
+.menu{background:transparent;border:2px solid #4f8a5e;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:800;color:#fff}
+.menu:hover{border-color:var(--y)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+.exp{display:flex;align-items:center;gap:clamp(12px,3vw,28px);background:var(--gd);color:#fff;border-radius:28px;padding:14px clamp(16px,3vw,32px);flex-wrap:wrap}
+.exp .pl{flex:none;width:clamp(110px,15vw,170px)}
+.note{flex:1 1 320px;background:#fffdf2;color:var(--ink);border-radius:22px;padding:14px 20px}
+.note small{display:block;color:var(--muted);font-weight:800}
+.note b{display:block;font:800 clamp(22px,2.8vw,30px)/1.15 'Baloo 2',sans-serif;margin-bottom:4px}
+.note p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:14px 0 4px;color:var(--muted);font-weight:700;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend svg{width:24px;height:24px}
+.legend b{color:var(--ink)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.steps span{padding:4px 12px;border-radius:99px;background:#dcebcc;color:var(--muted);font-weight:800;font-size:14px}
+.steps span.on{background:var(--acc);color:#fff}
+.steps span.done{background:#bfe3c9;color:var(--ok)}
+.bench{background:#fff;border-radius:28px;padding:clamp(16px,3vw,28px);border:2px solid var(--line)}
+.bench h2{font:800 clamp(24px,3vw,32px)/1.1 'Baloo 2',sans-serif;margin:0 0 6px}
+.bench>p{margin:0 0 14px;max-width:75ch}
+.q{font-size:18px;font-weight:700}
+.couple{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.couple .x{font:800 34px 'Baloo 2',sans-serif;color:var(--acc)}
+.par{display:flex;align-items:center;gap:10px;background:#f6faf0;border:2px solid var(--line);border-radius:18px;padding:6px 16px 6px 8px}
+.par svg{width:52px;height:52px}
+.par div{line-height:1.2}
+.gen{font:800 20px 'Baloo 2',sans-serif;letter-spacing:.04em;color:var(--g)}
+.gbox{background:#f6faf0;border-radius:20px;padding:14px 16px;margin-bottom:12px;border:2px solid var(--line)}
+.gbox p{margin:0 0 10px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-width:64px;min-height:52px;padding:6px 14px;border-radius:999px;border:2px solid #b9d3a2;background:#fff;font:800 22px 'Baloo 2',sans-serif;color:var(--g)}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.sel{background:var(--g);border-color:var(--g);color:#fff}
+.chip.ok{background:#dff3e6;border-color:var(--ok);color:var(--ok)}
+.chip.bad{background:#fde6e2;border-color:var(--bad);color:var(--bad)}
+.chip:disabled{cursor:default}
+.axis{color:var(--muted);font-size:14px;font-weight:700;margin:0 0 8px}
+.pun{display:grid;gap:6px;max-width:540px}
+.pun.big{max-width:700px}
+.gh,.corner{display:grid;place-items:center;font:800 20px 'Baloo 2',sans-serif;color:var(--g);background:#e2f0d4;border-radius:12px;min-height:44px;padding:2px 8px}
+.corner{background:transparent;color:var(--acc)}
+.cell{min-height:72px;border-radius:14px;border:2px dashed #a9c98f;background:#f6faf0;font:800 24px 'Baloo 2',sans-serif;color:var(--ink)}
+.cell:hover{border-color:var(--acc)}
+.cell.bad{border:2px solid var(--bad);background:#fde6e2}
+.show{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;border-radius:14px;background:#f7fbf2;border:2px solid #d5e8c4;font:800 16px 'Baloo 2',sans-serif;padding:4px}
+.show svg{width:34px;height:34px}
+.show.hl{border:3px solid var(--acc);background:#fff1ea}
+.pun.big .show{min-height:58px;font-size:13px}
+.pun.big .show svg{width:26px;height:26px}
+.pun.big .gh{font-size:16px}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.pred{background:#f6faf0;border-radius:20px;padding:16px;border:2px solid var(--line)}
+.pred .big{font:800 52px/1 'Baloo 2',sans-serif;color:var(--g)}
+.pred input{width:100%;accent-color:var(--acc);height:44px;font-size:16px}
+.pred .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step1{min-width:44px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font:800 22px 'Baloo 2',sans-serif}
+.opt{display:block;width:100%;max-width:600px;text-align:left;min-height:50px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.yes{border-color:var(--ok);background:#dff3e6}
+.opt.no{border-color:var(--bad);background:#fde6e2;text-decoration:line-through;opacity:.7}
+.opt:disabled{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:800}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{margin-top:16px;padding:14px 18px;border-radius:18px;max-width:780px}
+.fb p{margin:6px 0}
+.fb.good{background:#dff3e6}.fb.bad{background:#fde6e2}.fb.info{background:#e6f0db}
+.field{width:100%;max-width:640px;display:block;border-radius:18px}
+.sd{animation:sprout .35s ease-out both}
+@keyframes sprout{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.sd{transform-box:fill-box;transform-origin:center}
+.res{display:grid;gap:8px;margin:6px 0 4px;max-width:640px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-weight:700}
+.bar .tr{height:22px;background:#eef3e6;border-radius:8px;overflow:hidden}
+.bar .fill{height:100%;border-radius:8px}
+.bar .n{text-align:right;font:800 18px 'Baloo 2',sans-serif}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0;max-width:780px}
+.cmp div{background:#f6faf0;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.cmp small{display:block;color:var(--muted);font-weight:800}
+.cmp b{font:800 26px/1.1 'Baloo 2',sans-serif;color:var(--g)}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--gd);border-radius:32px;padding:16px;display:flex;justify-content:center}
+.scene svg{width:100%;max-width:340px;height:auto}
+.intro h2{font:800 clamp(32px,4.4vw,48px)/1.05 'Baloo 2',sans-serif;margin:0 0 12px}
+.intro p{font-size:17px;margin:0 0 10px}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+@media(max-width:520px){.lvs{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr) 4em}}
+.lvb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:16px 18px;border-radius:22px;border:2px solid var(--line);background:#fff}
+.lvb:hover{border-color:var(--acc)}
+.lvb b{font:800 28px 'Baloo 2',sans-serif;color:var(--g)}
+.lvb span{color:var(--muted)}
+.stars{display:flex;gap:8px;margin:8px 0}.stars svg{width:54px;height:54px}
+.recap{padding-left:20px}.recap li{margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-yl" viewBox="-11 -11 22 22"><circle r="9" fill="#f2cf3a" stroke="#b8941a" stroke-width="1.6"/><path d="M-5,-4 Q-3,-7 1,-7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/></symbol>
+    <symbol id="s-gl" viewBox="-11 -11 22 22"><circle r="9" fill="#8cc152" stroke="#4f7f2a" stroke-width="1.6"/><path d="M-5,-4 Q-3,-7 1,-7" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+    <symbol id="s-yr" viewBox="-11 -11 22 22"><path d="M0,-9 Q4,-7 6,-6 Q9,-3 8,1 Q9,5 5,7 Q2,9 -2,8 Q-6,9 -7,5 Q-10,2 -8,-2 Q-9,-6 -5,-7 Q-3,-9 0,-9Z" fill="#f2cf3a" stroke="#b8941a" stroke-width="1.6"/><path d="M-4,-2 Q-1,0 -3,3 M2,-4 Q4,-1 2,2 M-1,5 Q2,4 4,5" stroke="#b8941a" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="s-gr" viewBox="-11 -11 22 22"><path d="M0,-9 Q4,-7 6,-6 Q9,-3 8,1 Q9,5 5,7 Q2,9 -2,8 Q-6,9 -7,5 Q-10,2 -8,-2 Q-9,-6 -5,-7 Q-3,-9 0,-9Z" fill="#8cc152" stroke="#4f7f2a" stroke-width="1.6"/><path d="M-4,-2 Q-1,0 -3,3 M2,-4 Q4,-1 2,2 M-1,5 Q2,4 4,5" stroke="#4f7f2a" stroke-width="1.2" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<header><div class="hin">
+  <h1>Laboratório de Ervilhas</h1>
+  <span class="sub" id="sub"></span>
+  <div class="stats" id="stats" hidden>
+    <span class="stat">Pontos<b id="pts">0</b></span>
+    <button class="menu" data-menu>Menu</button>
+  </div>
+</div></header>
+<main id="main" class="wrap"><p>Abrindo o laboratório…</p></main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const num = n => n.toLocaleString('pt-BR');
+const dec = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
+/* ---------- Genética ---------- */
+const TR = ['V', 'R'];
+const traits = g => TR.filter(T => g.toUpperCase().includes(T));
+const alle = (g, T) => [...g].filter(c => c.toUpperCase() === T);
+const normPair = (T, p) => { const k = p.filter(c => c === T).length; return T.repeat(k) + T.toLowerCase().repeat(2 - k); };
+const pGive = (g, T) => alle(g, T).filter(c => c !== T).length / 2;
+const pTrait = (g1, g2, T, m) => { const r = pGive(g1, T) * pGive(g2, T); return m === 'r' ? r : 1 - r; };
+const chance = (g1, g2, alvo) => Object.entries(alvo).reduce((p, [T, m]) => p * pTrait(g1, g2, T, m), 1);
+const gam = g => traits(g).reduce((acc, T) => acc.flatMap(a => alle(g, T).map(x => a + x)), ['']);
+const ugam = g => [...new Set(gam(g))];
+const combine = (ts, r, c) => ts.map((T, i) => normPair(T, [r[i], c[i]])).join('');
+const child = (g1, g2) => traits(g1 + g2).map(T => normPair(T, [pick(alle(g1, T)), pick(alle(g2, T))])).join('');
+const yel = g => !/v/i.test(g) || g.includes('V');
+const lisa = g => !/r/i.test(g) || g.includes('R');
+const matches = (g, alvo) => Object.entries(alvo).every(([T, m]) => (g.includes(T) ? 'd' : 'r') === m);
+const sym = g => `#s-${yel(g) ? 'y' : 'g'}${lisa(g) ? 'l' : 'r'}`;
+const seed = (g, cls = '') => `<svg viewBox="0 0 22 22" class="${cls}" aria-hidden="true"><use href="${sym(g)}" width="22" height="22"/></svg>`;
+const N1 = { V: ['amarela', 'verde'], R: ['lisa', 'rugosa'] }, NP = { V: ['amarelas', 'verdes'], R: ['lisas', 'rugosas'] };
+const alvoTxt = (alvo, pl) => Object.entries(alvo).map(([T, m]) => (pl ? NP : N1)[T][m === 'd' ? 0 : 1]).join(' e ');
+const phTxt = g => traits(g).map(T => N1[T][g.includes(T) ? 0 : 1]).join(' e ');
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const frac = p => { const n = Math.round(p * 16); if (!n) return '0'; if (n === 16) return '1'; const d = gcd(n, 16); return `${n / d}/${16 / d}`; };
+const cats = ts => ts.length === 2 ? [['VR', 'amarelas lisas'], ['Vr', 'amarelas rugosas'], ['vR', 'verdes lisas'], ['vr', 'verdes rugosas']] : ts[0] === 'V' ? [['V', 'amarelas'], ['v', 'verdes']] : [['R', 'lisas'], ['r', 'rugosas']];
+const catOf = (g, ts) => ts.map(T => g.includes(T) ? T : T.toLowerCase()).join('');
+const COLOR = { amarelas: '#e7bd1f', verdes: '#6fa83a', lisas: '#c9a03c', rugosas: '#8a6a2a', 'amarelas lisas': '#e7bd1f', 'amarelas rugosas': '#c99a1a', 'verdes lisas': '#8cc152', 'verdes rugosas': '#4f7f2a' };
+
+/* ---------- Desenho da planta ---------- */
+const PLANT = `<svg viewBox="0 0 220 210" aria-hidden="true"><ellipse cx="110" cy="200" rx="70" ry="7" fill="#000" opacity=".2"/>
+<path d="M70 150 L150 150 L140 198 L80 198 Z" fill="#c9673a"/><path d="M64 140 H156 V156 H64 Z" fill="#e0794a"/><path d="M80 198 L140 198 L142 186 L78 186 Z" fill="#a8532c"/>
+<path d="M110 142 C104 110 118 84 108 52 C102 32 112 18 116 10" fill="none" stroke="#3f8a3a" stroke-width="7" stroke-linecap="round"/>
+<path d="M108 112 C80 104 66 92 60 76 C78 78 96 90 108 112Z" fill="#5aa64a" stroke="#2f6e2c" stroke-width="2.5"/>
+<path d="M112 92 C138 86 152 72 158 56 C140 58 122 70 112 92Z" fill="#6cbb57" stroke="#2f6e2c" stroke-width="2.5"/>
+<path d="M108 60 C92 54 84 44 82 32 C96 34 104 44 108 60Z" fill="#5aa64a" stroke="#2f6e2c" stroke-width="2.5"/>
+<path d="M60 76 c-10 -4 -14 6 -8 10 c6 4 10 -4 4 -6" fill="none" stroke="#3f8a3a" stroke-width="2.5"/><path d="M158 56 c10 -2 12 8 6 10 c-6 2 -8 -6 -2 -6" fill="none" stroke="#3f8a3a" stroke-width="2.5"/>
+<g transform="translate(150,104) rotate(18)"><path d="M-44 0 C-30 -20 30 -20 46 0 C30 14 -30 14 -44 0Z" fill="#7cc04f" stroke="#2f6e2c" stroke-width="3"/><path d="M-36 -2 C-20 -12 22 -12 38 -2 C22 6 -20 6 -36 -2Z" fill="#cfe9b0"/>
+<circle cx="-22" cy="-3" r="7.5" fill="#f2cf3a" stroke="#b8941a" stroke-width="1.6"/><circle cx="-6" cy="-4" r="7.5" fill="#8cc152" stroke="#4f7f2a" stroke-width="1.6"/><circle cx="10" cy="-4" r="7.5" fill="#f2cf3a" stroke="#b8941a" stroke-width="1.6"/><circle cx="25" cy="-3" r="7" fill="#f2cf3a" stroke="#b8941a" stroke-width="1.6"/></g>
+<g transform="translate(74,48)"><path d="M0 0 C-16 -10 -18 -28 -4 -30 C4 -30 6 -20 0 0Z" fill="#b77fd6" stroke="#7a4a99" stroke-width="2"/><path d="M0 0 C14 -8 22 -24 10 -30 C2 -32 -2 -18 0 0Z" fill="#cf9fe8" stroke="#7a4a99" stroke-width="2"/></g>
+<path d="M74 48 C86 52 96 56 106 58" fill="none" stroke="#3f8a3a" stroke-width="3"/></svg>`;
+
+/* ---------- Experimentos ---------- */
+const PASSO = { gametas: 'Gametas', punnett: 'Quadro de Punnett', previsao: 'Previsão', plantar: 'Plantar', pergunta: 'Pergunta' };
+const LV = {
+  f: { nome: 'fácil', e: [
+    { tit: 'Linhagens puras', alvo: { V: 'r' }, N: 100, pais: [['Amarela pura', 'VV'], ['Verde pura', 'vv']], passos: ['gametas', 'punnett', 'previsao', 'plantar', 'pergunta'],
+      nota: 'Mendel começou com plantas de linhagem pura, que sempre dão sementes iguais às delas. O que acontece ao cruzar uma pura amarela com uma pura verde?',
+      real: { txt: 'Mendel viu a mesma coisa: na 1ª geração (F1), todas as sementes eram amarelas.' },
+      q: { t: 'Na F1, todas as sementes saíram amarelas. O que aconteceu com o alelo do verde?', o: [['Está escondido: as sementes são Vv, e o amarelo domina'], ['Foi destruído no cruzamento', 'Ele não some: na próxima geração, o verde volta a aparecer.'], ['Virou um alelo amarelo', 'Os alelos não se transformam. Cada semente F1 tem um V e um v.'], ['Nunca existiu', 'Ele veio da planta verde pura (vv), que só pode passar v.']],
+        why: 'Todas as sementes F1 são Vv: receberam V da planta amarela e v da verde. O v continua lá, escondido, porque V é dominante. Mendel chamou o amarelo de dominante e o verde de recessivo.' } },
+    { tit: 'A F1 se autofecunda', alvo: { V: 'r' }, N: 100, pais: [['Planta F1', 'Vv'], ['Planta F1', 'Vv']], passos: ['gametas', 'punnett', 'previsao', 'plantar'],
+      nota: 'A flor da ervilha pode fecundar a si mesma. Mendel deixou as plantas da F1 (Vv) se autofecundarem. O verde vai voltar?',
+      real: { c: [['amarelas', 6022], ['verdes', 2001]] } },
+    { tit: 'Lisa ou rugosa?', alvo: { R: 'r' }, N: 100, pais: [['Planta F1', 'Rr'], ['Planta F1', 'Rr']], passos: ['punnett', 'previsao', 'plantar'],
+      nota: 'Agora outra característica: a forma da semente. Lisa (R) domina rugosa (r). As duas plantas são Rr.',
+      real: { c: [['lisas', 5474], ['rugosas', 1850]] } },
+    { tit: 'Cruzamento-teste', alvo: { V: 'r' }, N: 100, pais: [['Planta F1', 'Vv'], ['Verde pura', 'vv']], passos: ['gametas', 'punnett', 'previsao', 'plantar'],
+      nota: 'Mendel também cruzou plantas da F1 (Vv) com verdes puras (vv). Quantas sementes verdes você espera?' }
+  ] },
+  m: { nome: 'médio', e: [
+    { tit: 'A amarela misteriosa', alvo: { V: 'r' }, N: 100, pais: [['Amarela misteriosa', 'Vv'], ['Verde pura', 'vv']], masc: 0, passos: ['plantar', 'pergunta'],
+      nota: 'Esta planta de sementes amarelas pode ser VV ou Vv. Para descobrir, Mendel cruzava com uma verde pura. Plante e observe.',
+      q: { t: 'Nasceram sementes verdes, perto da metade. A planta misteriosa é:', o: [['Vv'], ['VV', 'Uma VV só passa V: com a verde pura, todas as sementes seriam Vv e amarelas.'], ['vv', 'Uma vv daria sementes verdes, mas a planta misteriosa veio de uma semente amarela.']],
+        why: 'Cada semente verde (vv) recebeu um v de cada planta. Então a amarela tem um v escondido: é Vv. Esse é o cruzamento-teste, feito sempre com o recessivo (vv), que só passa v.' } },
+    { tit: 'Duas características: a F1', alvo: { V: 'd', R: 'd' }, N: 100, pais: [['Amarela lisa pura', 'VVRR'], ['Verde rugosa pura', 'vvrr']], passos: ['gametas', 'previsao', 'plantar'],
+      nota: 'Agora Mendel acompanhou duas características juntas: a cor (V/v) e a forma (R/r). Ele cruzou uma amarela lisa pura com uma verde rugosa pura.',
+      real: { txt: 'Mendel viu a mesma coisa: toda a F1 era amarela e lisa (VvRr).' } },
+    { tit: 'Duas características: a F2', alvo: { V: 'r', R: 'r' }, N: 160, pais: [['Planta F1', 'VvRr'], ['Planta F1', 'VvRr']], passos: ['gametas', 'previsao', 'plantar'],
+      nota: 'As plantas F1 (VvRr) se autofecundaram. Cada uma forma 4 tipos de gametas, e o quadro de Punnett tem 16 casas.',
+      real: { c: [['amarelas lisas', 315], ['amarelas rugosas', 101], ['verdes lisas', 108], ['verdes rugosas', 32]] } },
+    { tit: 'Quem são os pais?', alvo: { V: 'r' }, N: 100, pais: [['Planta X', 'VvRR'], ['Planta Y', 'VvRR']], masc: 'all', passos: ['pergunta', 'plantar'],
+      nota: 'Um colega cruzou duas plantas e anotou: cerca de 3 sementes amarelas para cada verde, e TODAS lisas. Descubra quem eram os pais.',
+      q: { t: 'Cerca de 3 amarelas para 1 verde, e nenhuma rugosa. Quais podem ser os pais?', o: [['VvRR × VvRR'], ['VvRr × VvRr', 'Com Rr × Rr, cerca de 1/4 das sementes sairiam rugosas.'], ['VVRR × vvrr', 'Esse cruzamento dá só sementes amarelas e lisas: nenhuma verde.'], ['Vvrr × Vvrr', 'Com rr × rr, todas as sementes seriam rugosas.']],
+        why: 'Para dar 3 amarelas para 1 verde, os dois pais são Vv. Para não nascer nenhuma rugosa, nenhum par pode juntar dois r: aqui os dois são RR. Cada característica segue a sua própria proporção: é a 2ª lei de Mendel.' } }
+  ] }
+};
+const MAX = lv => LV[lv].e.reduce((t, e) => t + e.passos.filter(s => s !== 'plantar').length * 100, 0);
+
+/* ---------- Estado ---------- */
+let S = null;
+const E = () => LV[S.lv].e[S.ei];
+const step = () => E().passos[S.st];
+const G = () => E().pais.map(p => p[1]);
+const ts = () => traits(G().join(''));
+
+function newGame(lv) { S = { lv, ei: 0, score: 0, menu: false, end: false }; startExp(); render(); scrollTo({ top: 0 }); }
+function startExp() { S.st = 0; S.rev = E().masc == null; resetStep(); }
+function resetStep() {
+  S.sel = [[], []]; S.ck = false; S.first = null; S.ok = false; S.pts = 0; S.note = ''; S.wrong = [];
+  S.cells = []; S.lk = []; S.bad = []; S.tries = 0;
+  S.pred = null; S.pv = Math.round(E().N / 2); S.field = []; S.count = null; S.more = false; S.order = [];
+  S.opt = parentsList().map(i => sh(optionsFor(G()[i])));
+  if (step() === 'pergunta') S.order = sh(E().q.o.map((_, i) => i));
+}
+function nextStep() {
+  if (S.st < E().passos.length - 1) { S.st++; resetStep(); }
+  else if (S.ei < LV[S.lv].e.length - 1) { S.ei++; startExp(); }
+  else S.end = true;
+  render(); scrollTo({ top: 0, behavior: 'smooth' });
+}
+function add(p) { S.pts = p; S.score += p; }
+const parentsList = () => G()[0] === G()[1] ? [0] : [0, 1];
+function optionsFor(g) {
+  const t = traits(g);
+  if (t.length === 1) { const T = t[0]; return [T, T.toLowerCase(), g === T + T.toLowerCase() ? g : T + T.toLowerCase()]; }
+  return [...new Set(['VR', 'Vr', 'vR', 'vr', 'Vv', 'Rr'])];
+}
+
+/* ações */
+function chip(p, v) {
+  if (S.ok) return;
+  const s = S.sel[p]; S.sel[p] = s.includes(v) ? s.filter(x => x !== v) : [...s, v]; S.ck = false; S.note = ''; render();
+}
+function checkGam() {
+  let err = 0;
+  parentsList().forEach((i, p) => { const want = ugam(G()[i]), s = S.sel[p]; err += want.filter(x => !s.includes(x)).length + s.filter(x => !want.includes(x)).length; });
+  if (S.first == null) S.first = err;
+  S.ck = true;
+  if (!err) { S.ok = true; add(Math.max(20, 100 - 30 * S.first)); S.note = ''; }
+  else S.note = 'Ainda há gametas errados ou faltando. Lembre: cada gameta leva só UM alelo de cada par. Os dois alelos se separam e nunca vão juntos no mesmo gameta.';
+  render();
+}
+function cellClick(k) {
+  if (S.ok || S.lk[k]) return;
+  const T = ts()[0], t = T.toLowerCase(), o = [T + T, T + t, t + t];
+  S.cells[k] = o[(o.indexOf(S.cells[k]) + 1) % 3]; S.bad[k] = false; render();
+}
+function checkPun() {
+  const [g1, g2] = G(), G1 = gam(g1), G2 = gam(g2), t = ts(); let bad = 0;
+  G1.forEach((r, i) => G2.forEach((c, j) => { const k = i * G2.length + j; if (S.lk[k]) return; if (S.cells[k] === combine(t, r, c)) S.lk[k] = true; else { S.bad[k] = true; bad++; } }));
+  if (S.first == null) S.first = bad;
+  if (!bad) { S.ok = true; add(Math.max(20, 100 - 25 * S.first)); S.note = ''; }
+  else S.note = `${bad > 1 ? `${bad} casas estão erradas` : '1 casa está errada'}. Cada casa junta o alelo da linha com o da coluna. Escreva o maiúsculo primeiro.`;
+  render();
+}
+function predict() {
+  const e = E(), [g1, g2] = G(), ex = chance(g1, g2, e.alvo) * e.N;
+  S.pred = S.pv;
+  add(Math.round(100 * Math.max(0, 1 - Math.abs(S.pred - ex) / (e.N / 4))));
+  S.ok = true; render();
+}
+function plant() {
+  const e = E(), [g1, g2] = G(), t = ts();
+  S.field = Array.from({ length: e.N }, () => child(g1, g2));
+  S.count = {}; cats(t).forEach(([k]) => S.count[k] = 0);
+  S.field.forEach(g => S.count[catOf(g, t)]++);
+  S.total = e.N; render();
+}
+function plantMore() {
+  const e = E(), [g1, g2] = G(), t = ts(), n = e.N * 9;
+  for (let i = 0; i < n; i++) S.count[catOf(child(g1, g2), t)]++;
+  S.total += n; S.more = true; render();
+}
+function answerQ(i) {
+  if (S.ok || S.wrong.includes(i)) return;
+  const q = E().q;
+  if (i === 0) { S.ok = true; S.rev = true; add(Math.max(20, 100 - 40 * S.wrong.length)); S.note = ''; }
+  else { S.wrong.push(i); S.note = q.o[i][1]; }
+  render();
+}
+
+/* ---------- Telas ---------- */
+const masked = i => { const m = E().masc; return !S.rev && (m === 'all' || m === i); };
+const maskG = g => traits(g).map(T => g.includes(T) ? T + '?' : T.toLowerCase().repeat(2)).join('');
+function couple() {
+  return `<div class="couple">${E().pais.map(([n, g], i) => `<div class="par">${seed(g)}<div><b>${n}</b><br><span class="gen">${masked(i) ? maskG(g) : g}</span></div></div>`).join('<span class="x">×</span>')}</div>`;
+}
+function legend() {
+  return `<div class="legend"><span>${seed('VVRR')}<b>V</b> = amarela (domina)</span><span>${seed('vvRR')}<b>v</b> = verde</span><span>${seed('VVRR')}<b>R</b> = lisa (domina)</span><span>${seed('VVrr')}<b>r</b> = rugosa</span></div>`;
+}
+function punGrid(edit, hl) {
+  const [g1, g2] = G(), G1 = gam(g1), G2 = gam(g2), t = ts(), n = G2.length, alvo = E().alvo, nm = E().pais.map(p => p[0]);
+  let h = `<p class="axis">Linhas: gametas de ${nm[0]} · colunas: gametas de ${nm[1]}</p><div class="pun ${n > 2 ? 'big' : ''}" style="grid-template-columns:auto repeat(${n},minmax(0,1fr))"><div class="corner">×</div>${G2.map(x => `<div class="gh">${x}</div>`).join('')}`;
+  G1.forEach((r, i) => {
+    h += `<div class="gh">${r}</div>`;
+    G2.forEach((c, j) => {
+      const k = i * n + j, g = combine(t, r, c);
+      if (edit && !S.lk[k]) h += `<button class="cell ${S.bad[k] ? 'bad' : ''}" data-cell="${k}" aria-label="Casa ${r} com ${c}">${S.cells[k] || '?'}</button>`;
+      else h += `<div class="show ${hl && matches(g, alvo) ? 'hl' : ''}">${seed(g)}${g}</div>`;
+    });
+  });
+  return h + '</div>';
+}
+const bad = () => S.note ? `<div class="fb bad"><b>Ainda não.</b><p>${S.note}</p></div>` : '';
+const nextTxt = () => S.st < E().passos.length - 1 ? 'Próximo passo' : S.ei < LV[S.lv].e.length - 1 ? 'Próximo experimento' : 'Ver meu resultado';
+const nextBtn = t => `<div class="tools"><button class="btn" data-next>${t || nextTxt()}</button></div>`;
+
+function gametasV() {
+  const P = parentsList(), same = P.length === 1, nm = E().pais.map(p => p[0]);
+  const boxes = P.map((i, p) => {
+    const want = ugam(G()[i]);
+    const chips = S.opt[p].map(v => { const on = S.sel[p].includes(v), cl = S.ck && on ? (want.includes(v) ? 'ok' : 'bad') : on ? 'sel' : ''; return `<button class="chip ${cl}" data-chip="${p}|${v}" ${S.ok ? 'disabled' : ''} aria-pressed="${on}">${v}</button>`; }).join('');
+    return `<div class="gbox"><p>${same ? `As duas plantas são ${G()[0]}. Que gametas cada uma forma?` : `${nm[i]} (${G()[i]}): que gametas forma?`}</p><div class="chips">${chips}</div></div>`;
+  }).join('');
+  return `<h2>Quais gametas cada planta forma?</h2><p>Toque em todos os tipos de gameta (pólen ou óvulo) que a planta pode formar. Cuidado: pode ser só um tipo.</p>${couple()}${boxes}
+${S.ok ? `<div class="fb good"><b>Certo! +${S.pts} pontos</b><p>Na formação dos gametas, os dois alelos de cada par se separam, e cada gameta leva só um. Essa é a 1ª lei de Mendel, a lei da segregação.${ts().length > 1 ? ' E os alelos da cor e da forma se separam de forma independente, formando 4 combinações: é a 2ª lei de Mendel.' : ''}</p>${nextBtn()}</div>` : `<div class="tools"><button class="btn" data-checkgam ${S.sel.some((s, p) => p < P.length && s.length) ? '' : 'disabled'}>Conferir gametas</button></div>${bad()}`}`;
+}
+function punV() {
+  const T = ts()[0], t = T.toLowerCase();
+  const total = gam(G()[0]).length * gam(G()[1]).length;
+  return `<h2>Monte o quadro de Punnett</h2><p>Junte cada gameta da linha com cada gameta da coluna. Toque nas casas até aparecer o par certo (${T}${T}, ${T}${t} ou ${t}${t}).</p>
+${couple()}${punGrid(true, false)}
+${S.ok ? `<div class="fb good"><b>Quadro certo! +${S.pts} pontos</b><p>Cada casa é uma combinação com a mesma chance de acontecer: cada uma vale 1/4.</p>${nextBtn()}</div>` : `<div class="tools"><button class="btn" data-checkpun ${S.cells.filter(Boolean).length >= total ? '' : 'disabled'}>Conferir quadro</button></div>${bad()}`}`;
+}
+function prevV() {
+  const e = E(), [g1, g2] = G(), p = chance(g1, g2, e.alvo), ex = p * e.N, nm = alvoTxt(e.alvo, true);
+  const t = ts();
+  let why = '';
+  if (S.ok) {
+    const ft = x => x === 1 ? '1 (todas)' : x === 0 ? '0 (nenhuma)' : frac(x);
+    const c4 = Math.round(p * 4);
+    if (t.length === 1) why = p === 0 ? `Nenhuma casa do quadro dá semente ${alvoTxt(e.alvo)}: o esperado é 0.` : p === 1 ? `Todas as casas do quadro dão sementes ${nm}: o esperado é ${e.N}.` : `No quadro, ${c4} das 4 casas ${c4 > 1 ? 'dão' : 'dá'} sementes ${nm}: ${frac(p)} de ${e.N} = ${dec(ex)}.`;
+    else why = `${Object.entries(e.alvo).map(([T, m]) => `Chance de ${N1[T][m === 'd' ? 0 : 1]}: ${ft(pTrait(g1, g2, T, m))}.`).join(' ')} Juntas (multiplique): ${p === 1 ? `todas as ${e.N}` : `${frac(p)} de ${e.N} = ${dec(ex)}`}.`;
+  }
+  return `<h2>Faça sua previsão</h2><p>Antes de plantar, todo cientista anota o que espera. Use o quadro para prever.</p>
+<div class="two"><div>${couple()}${punGrid(false, S.ok)}</div>
+<div class="pred"><p class="q">Das ${e.N} sementes, quantas você espera que sejam <b>${nm}</b>?</p>
+<div class="row"><span class="big" id="pvn">${S.pv}</span><span>de ${e.N}</span></div>
+<div class="row"><button class="step1" data-pv="-1" aria-label="Menos um" ${S.ok ? 'disabled' : ''}>−</button><input type="range" id="pv" min="0" max="${e.N}" value="${S.pv}" aria-label="Previsão" ${S.ok ? 'disabled' : ''} style="flex:1"><button class="step1" data-pv="1" aria-label="Mais um" ${S.ok ? 'disabled' : ''}>+</button></div>
+${S.ok ? `<div class="fb ${S.pts >= 70 ? 'good' : 'info'}"><b>Previsão anotada! +${S.pts} pontos</b><p>Você previu ${S.pred}. Pela proporção, o esperado é cerca de ${dec(ex)}. ${why}</p>${nextBtn('Ir para o canteiro')}</div>` : '<div class="tools"><button class="btn" data-predict>Anotar previsão</button></div>'}</div></div>`;
+}
+function fieldSvg() {
+  const n = S.field.length, cols = n > 100 ? 16 : 10, rows = Math.ceil(n / cols), c = 24;
+  const w = cols * c + 16, h = rows * c + 16;
+  let s = `<svg class="field" viewBox="0 0 ${w} ${h}" role="img" aria-label="Canteiro com ${n} sementes"><rect width="${w}" height="${h}" rx="14" fill="#8a5a32"/>`;
+  for (let r = 0; r < rows; r++) s += `<rect x="6" y="${8 + r * c + 3}" width="${w - 12}" height="${c - 6}" rx="9" fill="#6e4524"/>`;
+  S.field.forEach((g, i) => { const x = 8 + (i % cols) * c, y = 8 + Math.floor(i / cols) * c; s += `<use href="${sym(g)}" x="${x + 1}" y="${y + 1}" width="${c - 2}" height="${c - 2}" ${S.anim ? `class="sd" style="animation-delay:${i * 12}ms"` : ''}/>`; });
+  return s + '</svg>';
+}
+function bars(count, total) {
+  return `<div class="res">${cats(ts()).map(([k, nm]) => { const v = count[k]; return `<div class="bar"><span>${nm}</span><span class="tr"><span class="fill" style="display:block;width:${v / total * 100}%;background:${COLOR[nm]}"></span></span><span class="n">${num(v)}</span></div>`; }).join('')}</div>`;
+}
+/* proporção: só as categorias que podem aparecer, divididas pela mais rara */
+function expCats() {
+  const [g1, g2] = G();
+  return cats(ts()).map(([k, n]) => [k, n, [...k].reduce((p, c) => p * pTrait(g1, g2, c.toUpperCase(), c === c.toUpperCase() ? 'd' : 'r'), 1)]).filter(x => x[2] > 0);
+}
+function ratioBox(title, count) {
+  const ec = expCats();
+  if (ec.length === 1) { const tot = Object.values(count).reduce((a, b) => a + b, 0); return `<div><small>${title}</small><b>${Math.round(count[ec[0][0]] / tot * 100)}%</b><br><span>${ec[0][1]}</span></div>`; }
+  const base = ec.reduce((a, b) => b[2] < a[2] ? b : a), bc = count[base[0]];
+  return `<div><small>${title}</small><b>${bc ? ec.map(([k]) => dec(Math.round(count[k] / bc * 10) / 10)).join(' : ') : '—'}</b><br><span>${ec.map(x => x[1]).join(' : ')}</span></div>`;
+}
+function expLabel() {
+  const ec = expCats();
+  if (ec.length === 1) return `<div><small>Esperado</small><b>100%</b><br><span>${ec[0][1]}</span></div>`;
+  const m = Math.min(...ec.map(x => x[2]));
+  return `<div><small>Esperado</small><b>${ec.map(x => Math.round(x[2] / m)).join(' : ')}</b><br><span>${ec.map(x => x[1]).join(' : ')}</span></div>`;
+}
+function plantarV() {
+  const e = E(), t = ts(), nm = alvoTxt(e.alvo, true);
+  if (!S.count) return `<h2>Hora de plantar</h2><p>Vamos plantar ${e.N} sementes deste cruzamento e ver o que nasce.</p>${couple()}
+<div class="tools"><button class="btn" data-plant>Plantar ${e.N} sementes</button></div>`;
+  const k = Object.keys(S.count).filter(c => matches(c.split('').map(x => x + x).join(''), e.alvo)).reduce((a, c) => a + S.count[c], 0);
+  const realC = e.real && e.real.c ? e.real.c : null;
+  const realBox = realC ? ratioBox(`Mendel contou ${realC.map(x => num(x[1])).join(' + ')}`, Object.fromEntries(cats(t).map(([kk, n2]) => [kk, (realC.find(r => r[0] === n2) || [0, 0])[1]]))) : '';
+  return `<h2>O canteiro</h2>${couple()}
+<div class="two"><div>${fieldSvg()}</div><div>
+<p class="q">Resultado com ${num(S.total)} sementes</p>${bars(S.count, S.total)}
+<div class="cmp">${S.pred != null ? `<div><small>Sua previsão</small><b>${S.pred}</b><br><span>${nm} em ${e.N}</span></div>` : ''}<div><small>Nas primeiras ${e.N}</small><b>${S.field.filter(g => matches(g, e.alvo)).length}</b><br><span>${nm}</span></div>${ratioBox('Proporção no canteiro', S.count)}${expLabel()}${realBox}</div>
+${e.real && e.real.txt ? `<div class="fb info"><p>${e.real.txt}</p></div>` : ''}
+${S.more ? `<div class="fb info"><p>Com ${num(S.total)} sementes, o resultado tende a ficar mais perto da proporção prevista. Por isso Mendel plantou milhares de ervilhas: com poucas, a sorte atrapalha.</p></div>` : `<div class="tools"><button class="btn alt" data-more>Plantar mais ${num(e.N * 9)}</button></div>`}
+${nextBtn(E().passos[S.st + 1] === 'pergunta' ? 'Responder à pergunta' : null)}</div></div>`;
+}
+function perguntaV() {
+  const q = E().q;
+  const opts = S.order.map(i => { const cl = S.ok && i === 0 ? 'yes' : S.wrong.includes(i) ? 'no' : ''; return `<button class="opt ${cl}" data-q="${i}" ${S.ok || cl ? 'disabled' : ''}>${q.o[i][0]}</button>`; }).join('');
+  return `<h2>Pergunta do experimento</h2>${couple()}<p class="q">${q.t}</p>${opts}
+${S.ok ? `<div class="fb good"><b>Isso mesmo! +${S.pts} pontos</b><p>${q.why}</p>${nextBtn()}</div>` : bad()}`;
+}
+function expV() {
+  const e = E(), lv = LV[S.lv];
+  const steps = e.passos.map((p, i) => `<span class="${i === S.st ? 'on' : i < S.st ? 'done' : ''}">${PASSO[p]}</span>`).join('');
+  const body = { gametas: gametasV, punnett: punV, previsao: prevV, plantar: plantarV, pergunta: perguntaV }[step()]();
+  return `<section class="exp"><div class="pl">${PLANT}</div><div class="note"><small>Experimento ${S.ei + 1} de ${lv.e.length}</small><b>${e.tit}</b><p>${e.nota}</p></div></section>
+${legend()}<div class="steps">${steps}</div><section class="bench">${body}</section>`;
+}
+function introV() {
+  return `<div class="hero"><div class="scene">${PLANT}</div>
+<div class="intro"><h2>Refaça os experimentos de Mendel</h2>
+<p>Gregor Mendel, um monge, cruzou milhares de pés de ervilha na horta do mosteiro e descobriu como as características passam de pais para filhos.</p>
+<p>Cada planta tem <b>dois alelos</b> para cada característica. Na cor da semente, <b>V</b> (amarela) domina <b>v</b> (verde). Na forma, <b>R</b> (lisa) domina <b>r</b> (rugosa).</p>
+<p>Em cada experimento você descobre os gametas, monta o quadro de Punnett, faz uma previsão e planta para conferir.</p></div></div>
+<div class="lvs">
+<button class="lvb" data-lv="f"><b>Fácil</b><span>4 experimentos com uma característica: linhagens puras, a F1, a proporção 3 para 1 e o cruzamento-teste (1ª lei).</span></button>
+<button class="lvb" data-lv="m"><b>Médio</b><span>4 experimentos: planta misteriosa, duas características ao mesmo tempo, a proporção 9:3:3:1 e um desafio de descobrir os pais (2ª lei).</span></button>
+</div>${S && !S.end ? '<button class="btn alt" data-close>Voltar ao laboratório</button>' : ''}`;
+}
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z" fill="${on ? '#f5c518' : 'none'}" stroke="#b8941a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function endV() {
+  const mx = MAX(S.lv), pc = S.score / mx, st = pc >= .85 ? 3 : pc >= .6 ? 2 : 1, other = S.lv === 'f' ? 'm' : 'f';
+  const l = ['Cruzando duas linhagens puras, toda a F1 sai com a característica dominante.', 'O alelo recessivo não some: fica escondido e volta a aparecer na F2.', '1ª lei de Mendel (segregação): os dois alelos se separam nos gametas, e cada gameta leva só um.', 'Vv × Vv dá 3 dominantes para 1 recessivo; Vv × vv dá 1 para 1 (cruzamento-teste).', 'Quanto mais sementes, mais perto o resultado fica da proporção prevista.'];
+  if (S.lv === 'm') l.push('2ª lei de Mendel (segregação independente): cor e forma são herdadas de forma independente, e as chances se multiplicam.', 'VvRr × VvRr dá a proporção 9 : 3 : 3 : 1, como Mendel contou: 315, 101, 108 e 32 sementes.');
+  return `<div class="hero"><div class="scene">${PLANT}</div><div class="intro"><h2>Experimentos concluídos!</h2>
+<div class="stars" aria-label="${st} de 3 estrelas">${[0, 1, 2].map(i => star(i < st)).join('')}</div>
+<p><b>${S.score} de ${mx} pontos</b> no nível ${LV[S.lv].nome}.</p></div></div>
+<h2>O que você aprendeu</h2><ul class="recap">${l.map(x => `<li>${x}</li>`).join('')}</ul>
+<div class="tools"><button class="btn" data-lv="${S.lv}">Jogar de novo</button><button class="btn alt" data-lv="${other}">Jogar o nível ${LV[other].nome}</button></div>`;
+}
+function render() {
+  const play = S && !S.menu && !S.end;
+  $('stats').hidden = !S || S.menu;
+  $('sub').textContent = play ? `Nível ${LV[S.lv].nome}` : '';
+  if (S) $('pts').textContent = S.score;
+  $('main').innerHTML = !S || S.menu ? introV() : S.end ? endV() : expV();
+  if (S) S.anim = false;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-lv],[data-menu],[data-close],[data-chip],[data-checkgam],[data-cell],[data-checkpun],[data-pv],[data-predict],[data-plant],[data-more],[data-q],[data-next]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.lv) { newGame(d.lv); return; }
+  if ('menu' in d) { if (S) { S.menu = true; render(); } return; }
+  if ('close' in d) { if (S) { S.menu = false; render(); } return; }
+  if (!S || S.menu || S.end) return;
+  if (d.chip) { const [p, v] = d.chip.split('|'); chip(+p, v); }
+  else if ('checkgam' in d) checkGam();
+  else if (d.cell != null) cellClick(+d.cell);
+  else if ('checkpun' in d) checkPun();
+  else if (d.pv) { S.pv = Math.max(0, Math.min(E().N, S.pv + +d.pv)); $('pv').value = S.pv; $('pvn').textContent = S.pv; }
+  else if ('predict' in d) predict();
+  else if ('plant' in d) { S.anim = true; plant(); }
+  else if ('more' in d) plantMore();
+  else if (d.q != null) answerQ(+d.q);
+  else if ('next' in d) nextStep();
+});
+document.addEventListener('input', e => { if (e.target.id === 'pv' && S) { S.pv = +e.target.value; $('pvn').textContent = S.pv; } });
+
+window.claude?.hot?.snapshot(() => S);
+const boot = d => { if (d && d.lv && LV[d.lv]) S = d; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

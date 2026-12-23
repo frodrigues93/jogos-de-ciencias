@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte o Ecossistema</title>
+<meta name="claude:search" content="Jogo educativo de biologia sobre ecologia: o aluno arrasta seres vivos ilustrados para montar cadeias alimentares do Cerrado, do Pantanal, da Mata Atlântica e do oceano, com produtor, consumidores e decompositor. Na segunda fase, prevê o que acontece quando um ser vivo some, com gráfico de barras animado das populações, bioacumulação e perda de energia. Níveis fácil e médio, pontos e explicações; parecido com um quebra-cabeça de arrastar e soltar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fbfaf3;--ink:#1d2a1a;--muted:#56664f;--g:#1f4d2b;--y:#f2c230;--acc:#e4572e;--ok:#2e9b5a;--line:#d9d3bd;--pale:#eef3e4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.slot:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{background:var(--g);color:#fff}
+.hin{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px max(16px,3vw)}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 'Baloo 2',system-ui,sans-serif;color:var(--y);margin:0}
+.ph{font-weight:800;color:#cfe3c8}
+.stats{margin-left:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.stats[hidden]{display:none}
+.stat{font-size:14px;font-weight:700;color:#cfe3c8}
+.stat b{font:800 24px 'Baloo 2',sans-serif;color:#fff;margin-left:4px}
+.menu{background:transparent;border:2px solid #4f7d58;border-radius:12px;padding:8px 16px;min-height:44px;font-weight:800;color:#fff}
+.menu:hover{border-color:var(--y)}
+.scene{position:relative;background:#8fd0ef}
+.scene svg{display:block;width:100%;height:clamp(150px,22vw,240px)}
+.tag{position:absolute;left:max(16px,3vw);bottom:14px;background:#fff;border-radius:16px;padding:8px 18px;box-shadow:0 4px 0 rgba(0,0,0,.15);max-width:calc(100% - 32px)}
+.tag small{display:block;color:var(--muted);font-weight:800;font-size:14px}
+.tag b{display:block;font:800 clamp(24px,3vw,34px)/1.1 'Baloo 2',sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,3vw) 36px}
+.ins{margin:0 0 16px;font-size:17px;max-width:70ch}
+.chain{display:flex;align-items:stretch;gap:4px}
+.slot{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 12px;border:3px dashed #bdb595;border-radius:20px;background:#fff7dc;min-height:212px;text-align:center}
+.slot.tgt{border-color:var(--acc);background:#fff0e6}
+.slot.over{border-color:var(--acc);border-style:solid}
+.slot.ok{border:3px solid var(--ok);background:#e7f6ec}
+.role{font:800 17px/1.1 'Baloo 2',sans-serif}
+.rd{font-size:13px;color:var(--muted);line-height:1.25}
+.holder{flex:1;display:grid;place-items:center;width:100%}
+.ph2{color:#9b9377;font-weight:700;font-size:14px}
+.arr{flex:none;align-self:center;width:28px;height:28px}
+.dec{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}
+.dec .slot{flex:0 1 250px;min-height:0}
+.dec p{flex:1 1 260px;margin:0;color:var(--muted)}
+.pool{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:16px;border-radius:22px;background:var(--pale);min-height:160px;margin-top:18px;border:3px solid transparent}
+.pool.over{border-color:var(--acc)}
+.pool .empty{align-self:center;color:var(--muted);font-weight:700}
+.card{display:flex;flex-direction:column;align-items:center;gap:2px;width:112px;padding:8px 6px 10px;border:2px solid var(--line);border-radius:18px;background:#fff;font-weight:800;font-size:15px;line-height:1.15;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 3px 0 #e2dcc6}
+.card svg{width:74px;height:74px;pointer-events:none}
+.card:hover:not(:disabled){border-color:var(--acc)}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.card:disabled{cursor:default;border-color:var(--ok);opacity:1}
+.card.lift{opacity:.3}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:50;box-shadow:0 12px 26px rgba(0,0,0,.25);margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;background:var(--acc);color:#fff;font-weight:800}
+.btn.ghostb{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.left{color:var(--muted);font-weight:700}
+.fb{margin-top:16px;padding:14px 18px;border-radius:18px}
+.fb.good{background:#dff3e6}
+.fb.bad{background:#fde4dc}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.fb p{margin:6px 0 10px}
+.flow{font:800 18px 'Baloo 2',sans-serif}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.web{background:#fff;border-radius:24px;padding:18px;border:2px solid var(--line)}
+.webtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.webtop b{font:800 20px 'Baloo 2',sans-serif}
+.yr{font:800 20px 'Baloo 2',sans-serif;color:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.col{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;font-weight:800}
+.col svg{width:clamp(48px,8vw,80px);height:auto;transition:opacity .5s}
+.col.out svg{opacity:.25}
+.col:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:22px;color:var(--acc);font:800 22px 'Baloo 2',sans-serif}
+.track{height:180px;width:64%;background:#f1eee1;border-radius:12px;display:flex;align-items:flex-end;overflow:hidden;margin-top:6px}
+.bar{width:100%;border-radius:12px 12px 0 0;transition:height .7s ease}
+.val{font:800 18px 'Baloo 2',sans-serif;min-height:28px}
+.cap{color:var(--muted);font-size:14px;margin:12px 0 0}
+.ask h2{font:800 clamp(26px,3vw,34px)/1.1 'Baloo 2',sans-serif;margin:0 0 6px}
+.q{font-size:18px;font-weight:700;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;min-height:50px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.yes{border-color:var(--ok);background:#dff3e6}
+.opt.no{border-color:var(--acc);background:#fde4dc}
+.opt:disabled{cursor:default}
+.intro{max-width:880px}
+.intro h2{font:800 clamp(30px,4vw,42px)/1.05 'Baloo 2',sans-serif;margin:0 0 10px}
+.intro p{font-size:17px;max-width:70ch}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.lvb{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;padding:18px;border-radius:22px;border:2px solid var(--line);background:#fff}
+.lvb:hover{border-color:var(--acc)}
+.lvb b{font:800 28px 'Baloo 2',sans-serif;color:var(--g)}
+.lvb span{color:var(--muted)}
+.minis{display:flex;gap:4px}.minis svg{width:52px;height:52px}
+.stars{display:flex;gap:8px;margin:8px 0}.stars svg{width:54px;height:54px}
+.recap{padding-left:20px}.recap li{margin:5px 0}
+@media(max-width:760px){
+  .chain{flex-direction:column}
+  .arr{transform:rotate(90deg)}
+  .slot,.dec .slot{flex:none;width:100%;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:left;padding:10px}
+  .slot .lab{flex:1 1 140px}
+  .holder{flex:0 0 auto;width:auto}
+  .lvs{grid-template-columns:minmax(0,1fr)}
+  .card{width:96px}.card svg{width:60px;height:60px}
+}
+@media(max-width:420px){.cols{gap:6px}.col{font-size:13px}.col:not(:last-child)::after{right:-9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1>Monte o Ecossistema</h1>
+  <span class="ph" id="ph"></span>
+  <div class="stats" id="stats" hidden>
+    <span class="stat">Pontos<b id="pts">0</b></span>
+    <button class="menu" data-menu>Menu</button>
+  </div>
+</div></header>
+<main id="main"><div class="wrap"><p>Carregando o ecossistema…</p></div></main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Seres vivos ---------- */
+const O = {
+  capim: { n: 'Capim', f: 'O capim faz fotossíntese e fabrica o próprio alimento: é produtor.', w: 'cresce em terra firme' },
+  gaf: { n: 'Gafanhoto', f: 'O gafanhoto come capim e folhas: é herbívoro.', w: 'vive em terra firme' },
+  sapo: { n: 'Sapo', f: 'O sapo come insetos, como o gafanhoto.' },
+  cobra: { n: 'Cobra', f: 'A cobra come sapos, ratos e pássaros.' },
+  gaviao: { n: 'Gavião', f: 'O gavião caça cobras, pássaros e roedores: fica no topo da cadeia.' },
+  cogu: { n: 'Cogumelo', f: 'O cogumelo é um fungo: decompõe restos de plantas e animais.' },
+  algas: { n: 'Algas', f: 'As algas fazem fotossíntese na água: são produtoras.' },
+  lambari: { n: 'Lambari', f: 'O lambari é um peixinho que come algas e bichinhos da água.' },
+  piranha: { n: 'Piranha', f: 'A piranha come peixes menores, como o lambari.' },
+  jacare: { n: 'Jacaré', f: 'O jacaré come peixes, como a piranha.' },
+  onca: { n: 'Onça-pintada', f: 'A onça-pintada caça até jacarés: fica no topo da cadeia.' },
+  bact: { n: 'Bactérias', f: 'Muitas bactérias decompõem restos e devolvem os nutrientes ao ambiente.' },
+  arvore: { n: 'Árvore', f: 'A árvore faz fotossíntese: é produtora.' },
+  lagarta: { n: 'Lagarta', f: 'A lagarta come folhas: é herbívora.' },
+  sabia: { n: 'Sabiá', f: 'O sabiá come lagartas, minhocas e frutas.' },
+  orelha: { n: 'Orelha-de-pau', f: 'A orelha-de-pau é um fungo que decompõe a madeira de troncos caídos.' },
+  fito: { n: 'Fitoplâncton', f: 'O fitoplâncton são algas microscópicas que fazem fotossíntese: são produtores.', w: 'vive na água' },
+  zoo: { n: 'Zooplâncton', f: 'O zooplâncton são bichinhos microscópicos que comem o fitoplâncton.' },
+  sardinha: { n: 'Sardinha', f: 'A sardinha come zooplâncton.', w: 'vive no mar' },
+  atum: { n: 'Atum', f: 'O atum caça peixes menores, como a sardinha.', w: 'vive no mar' },
+  tubarao: { n: 'Tubarão', f: 'O tubarão caça peixes grandes, como o atum: fica no topo da cadeia.', w: 'vive no mar' }
+};
+
+const fish = (b, d, t, ex = '') => `<path d="M80 50 L97 33 L97 67 Z" fill="${t}"/><path d="M44 34 L56 21 L63 35 Z" fill="${d}"/><path d="M40 62 L48 72 L55 62 Z" fill="${d}"/><ellipse cx="48" cy="50" rx="36" ry="18" fill="${b}"/><path d="M14 46 Q48 24 84 46 Q48 38 14 46 Z" fill="${d}"/>${ex}<circle cx="24" cy="46" r="4.5" fill="#fff"/><circle cx="23" cy="46" r="2.4" fill="#111"/>`;
+const water = '<circle cx="50" cy="50" r="47" fill="#d4edf7"/>';
+const A = {
+  capim: '<ellipse cx="50" cy="90" rx="38" ry="7" fill="#c98c2f"/><g fill="none" stroke-linecap="round" stroke-width="6"><path d="M38 88 Q30 72 12 64" stroke="#3f7f2e"/><path d="M62 88 Q72 70 90 62" stroke="#3f7f2e"/><path d="M44 88 Q36 60 18 34" stroke="#6db345"/><path d="M56 88 Q66 56 84 28" stroke="#6db345"/><path d="M50 88 Q48 50 40 12" stroke="#4f9a3a"/><path d="M53 88 Q58 50 64 16" stroke="#8cc65a"/></g>',
+  gaf: '<g stroke="#2f5d1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M50 56 L64 28 L80 78" fill="none" stroke="#4d8a22" stroke-width="7"/><path d="M40 66 L34 84 M58 68 L62 84" fill="none"/><ellipse cx="48" cy="58" rx="34" ry="13" fill="#8cc63f"/><path d="M62 49 Q40 40 18 54 Q40 52 62 55 Z" fill="#6aa82e"/><circle cx="82" cy="50" r="11" fill="#8cc63f"/><path d="M86 41 Q94 22 76 12" fill="none"/></g><circle cx="86" cy="48" r="3" fill="#1b2b0e"/>',
+  sapo: '<g stroke="#2f5d1a" stroke-width="3"><path d="M18 80 l-10 8 M18 80 l-4 12 M82 80 l10 8 M82 80 l4 12" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="64" rx="36" ry="24" fill="#5e9e3a"/><circle cx="33" cy="40" r="11" fill="#5e9e3a"/><circle cx="67" cy="40" r="11" fill="#5e9e3a"/></g><ellipse cx="50" cy="76" rx="20" ry="8" fill="#c9e08a"/><circle cx="33" cy="40" r="5.5" fill="#1b2b0e"/><circle cx="67" cy="40" r="5.5" fill="#1b2b0e"/><circle cx="35" cy="38" r="1.8" fill="#fff"/><circle cx="69" cy="38" r="1.8" fill="#fff"/><path d="M30 60 Q50 72 70 60" fill="none" stroke="#2f5d1a" stroke-width="3" stroke-linecap="round"/>',
+  cobra: '<path d="M12 80 C30 98 46 68 50 56 C54 44 68 30 78 40" fill="none" stroke="#8a4a22" stroke-width="15" stroke-linecap="round"/><path d="M12 80 C30 98 46 68 50 56 C54 44 68 30 78 40" fill="none" stroke="#e0a050" stroke-width="5" stroke-dasharray="5 8"/><ellipse cx="82" cy="36" rx="13" ry="9" fill="#8a4a22" transform="rotate(-20 82 36)"/><circle cx="85" cy="32" r="2.4" fill="#111"/><path d="M94 32 l7 -3 m-7 3 l7 3" stroke="#e4572e" stroke-width="2.4" stroke-linecap="round"/>',
+  gaviao: '<path d="M50 50 L6 34 Q22 60 44 62 Z" fill="#6b4f3a"/><path d="M50 50 L94 34 Q78 60 56 62 Z" fill="#6b4f3a"/><path d="M14 40 L30 50 M22 38 L36 48 M86 40 L70 50 M78 38 L64 48" stroke="#4a3526" stroke-width="2.5"/><path d="M42 80 L50 96 L58 80 Z" fill="#6b4f3a"/><ellipse cx="50" cy="60" rx="13" ry="22" fill="#8a6a4e"/><ellipse cx="50" cy="66" rx="8" ry="13" fill="#efe3cf"/><circle cx="50" cy="36" r="11" fill="#8a6a4e"/><path d="M46 39 Q50 51 55 39 Z" fill="#f2b632"/><circle cx="45" cy="33" r="2.4" fill="#111"/><circle cx="55" cy="33" r="2.4" fill="#111"/>',
+  cogu: '<ellipse cx="50" cy="90" rx="30" ry="5" fill="#8a6a4e" opacity=".45"/><rect x="40" y="50" width="20" height="38" rx="8" fill="#f3e9d2" stroke="#b8a27a" stroke-width="3"/><path d="M10 56 Q50 0 90 56 Z" fill="#e4572e" stroke="#a8331a" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="36" r="6" fill="#fff"/><circle cx="58" cy="25" r="5" fill="#fff"/><circle cx="70" cy="44" r="5" fill="#fff"/><circle cx="23" cy="50" r="3.5" fill="#fff"/>',
+  algas: water + '<g fill="none" stroke-linecap="round" stroke-width="7"><path d="M30 94 Q18 72 30 52 T26 14" stroke="#2e9b6a"/><path d="M52 96 Q62 74 50 54 T56 20" stroke="#48b27a"/><path d="M72 92 Q62 76 72 60 T70 32" stroke="#1f7a52"/></g><circle cx="40" cy="30" r="3.5" fill="none" stroke="#7cc4e0" stroke-width="2"/><circle cx="64" cy="44" r="2.5" fill="none" stroke="#7cc4e0" stroke-width="2"/>',
+  lambari: fish('#d5dee5', '#8fa3b3', '#e4572e'),
+  piranha: fish('#a3b0b8', '#5f6f78', '#5f6f78', '<path d="M18 56 Q46 74 78 56 Q48 64 18 56 Z" fill="#e4572e"/><path d="M12 52 l3 4 l3 -4 l3 4 l3 -4" stroke="#fff" stroke-width="2" fill="none"/>'),
+  sardinha: '<g transform="translate(8 9) scale(.84)">' + fish('#d6e7f2', '#2f6fa3', '#2f6fa3') + '</g>',
+  atum: fish('#c8d2da', '#1c3d6e', '#1c3d6e', '<path d="M66 38 l4 -5 l2 6 Z M74 41 l4 -5 l2 6 Z M66 62 l4 5 l2 -6 Z" fill="#f2c230"/>'),
+  tubarao: '<path d="M42 38 L54 12 L62 40 Z" fill="#6a7e8e"/><path d="M6 52 Q30 34 70 40 L96 24 L88 52 L96 76 L70 62 Q30 68 6 52 Z" fill="#7f93a3"/><path d="M6 52 Q32 64 70 60 Q40 74 6 52 Z" fill="#eef2f5"/><path d="M44 62 L54 74 L58 61 Z" fill="#6a7e8e"/><circle cx="20" cy="48" r="2.8" fill="#111"/><path d="M32 46 v10 M36 46 v10 M40 46 v10" stroke="#5a6c7a" stroke-width="2"/>',
+  jacare: '<path d="M38 62 l-4 14 h8 l2 -12 M66 62 l2 14 h8 l-4 -14" fill="#46582c"/><path d="M4 58 L36 48 Q60 40 84 50 L98 60 L84 60 Q60 70 36 64 Z" fill="#5b6e3a"/><path d="M8 60 Q40 66 82 60" fill="none" stroke="#c9cf8a" stroke-width="3"/><path d="M44 46 l4 -6 l4 5 M56 44 l4 -6 l4 5 M68 45 l4 -6 l4 6" fill="#46582c" stroke="#46582c" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="47" r="5" fill="#5b6e3a"/><circle cx="31" cy="46" r="2.2" fill="#111"/><path d="M6 58 l3 3 l3 -3 l3 3 l3 -3" stroke="#fff" stroke-width="1.6" fill="none"/>',
+  onca: '<circle cx="24" cy="26" r="12" fill="#e0a030"/><circle cx="76" cy="26" r="12" fill="#e0a030"/><circle cx="24" cy="27" r="5" fill="#f6d7a0"/><circle cx="76" cy="27" r="5" fill="#f6d7a0"/><circle cx="50" cy="54" r="38" fill="#f2b632" stroke="#b37a18" stroke-width="3"/><g fill="none" stroke="#5a3a12" stroke-width="3"><circle cx="26" cy="46" r="4.5"/><circle cx="74" cy="46" r="4.5"/><circle cx="50" cy="26" r="4"/><circle cx="30" cy="70" r="4"/><circle cx="70" cy="70" r="4"/><circle cx="36" cy="30" r="3"/><circle cx="64" cy="30" r="3"/></g><ellipse cx="50" cy="70" rx="17" ry="13" fill="#fbe6c0"/><circle cx="38" cy="48" r="5" fill="#3d2a10"/><circle cx="62" cy="48" r="5" fill="#3d2a10"/><circle cx="39.5" cy="46.5" r="1.6" fill="#fff"/><circle cx="63.5" cy="46.5" r="1.6" fill="#fff"/><path d="M44 62 L56 62 L50 69 Z" fill="#3a2a1a"/><path d="M50 69 v5 M50 74 q-6 4 -10 0 M50 74 q6 4 10 0" stroke="#3a2a1a" fill="none" stroke-width="2.5" stroke-linecap="round"/>',
+  bact: '<circle cx="50" cy="50" r="47" fill="#efe6f7"/><g fill="#9b6bd1" stroke="#6a3fa3" stroke-width="2"><rect x="18" y="28" width="32" height="13" rx="6.5" transform="rotate(-20 34 34)"/><rect x="52" y="52" width="30" height="13" rx="6.5" transform="rotate(25 67 58)"/><rect x="26" y="62" width="26" height="12" rx="6" transform="rotate(8 39 68)"/><circle cx="68" cy="28" r="8"/></g><path d="M50 30 q5 -6 10 0 t10 0 M82 66 q5 6 10 0 M24 76 q-4 6 -10 2" fill="none" stroke="#6a3fa3" stroke-width="2" stroke-linecap="round"/>',
+  arvore: '<ellipse cx="50" cy="94" rx="26" ry="5" fill="#8a6a4e" opacity=".4"/><path d="M44 92 L46 56 L54 56 L56 92 Z" fill="#8a5a32"/><circle cx="30" cy="52" r="18" fill="#4f9a52"/><circle cx="70" cy="52" r="18" fill="#4f9a52"/><circle cx="50" cy="40" r="26" fill="#3f8a4a"/><circle cx="50" cy="26" r="17" fill="#5aa75a"/><path d="M38 24 Q46 14 58 16" fill="none" stroke="#9fd38a" stroke-width="4" stroke-linecap="round"/>',
+  lagarta: '<path d="M4 86 Q50 60 96 86 Q50 98 4 86 Z" fill="#3f8a4a"/><g fill="#8cc63f" stroke="#4d7a1e" stroke-width="2.5"><circle cx="16" cy="66" r="9"/><circle cx="30" cy="60" r="10"/><circle cx="46" cy="64" r="10"/><circle cx="62" cy="58" r="10"/></g><g fill="#f2c230"><circle cx="30" cy="57" r="2.5"/><circle cx="46" cy="61" r="2.5"/><circle cx="62" cy="55" r="2.5"/></g><circle cx="78" cy="48" r="12" fill="#6aa82e" stroke="#4d7a1e" stroke-width="2.5"/><circle cx="82" cy="45" r="2.6" fill="#111"/><path d="M76 37 q-2 -10 -8 -12 M84 37 q4 -10 10 -10" fill="none" stroke="#4d7a1e" stroke-width="2.4" stroke-linecap="round"/>',
+  sabia: '<path d="M10 62 L34 54 L28 72 Z" fill="#7a5a3a"/><path d="M46 74 v14 M56 74 v14" stroke="#6b4f3a" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="56" rx="27" ry="19" fill="#8a6a4e"/><ellipse cx="57" cy="63" rx="17" ry="12" fill="#e8823a"/><path d="M34 50 Q50 38 64 52 Q48 58 34 50 Z" fill="#6b4f3a"/><circle cx="72" cy="40" r="12" fill="#8a6a4e"/><path d="M82 37 L97 42 L82 46 Z" fill="#f2b632"/><circle cx="75" cy="37" r="2.6" fill="#111"/>',
+  orelha: '<rect x="6" y="56" width="88" height="28" rx="13" fill="#8a5a32"/><ellipse cx="13" cy="70" rx="8" ry="13" fill="#b07c4e"/><path d="M20 66 H88 M30 76 H84" stroke="#6e4524" stroke-width="2"/><g fill="#d9a066" stroke="#9a6a3a" stroke-width="2.5"><path d="M28 58 Q40 30 60 58 Z"/><path d="M56 58 Q70 38 86 58 Z"/><path d="M40 44 Q52 22 68 44 Z"/></g>',
+  fito: water + '<g stroke="#3f8a3a" stroke-width="2"><ellipse cx="34" cy="38" rx="15" ry="8" fill="#7cc46a" transform="rotate(-25 34 38)"/><circle cx="64" cy="60" r="12" fill="#a5d86a"/><circle cx="38" cy="68" r="7" fill="#8fce62"/><circle cx="50" cy="68" r="7" fill="#8fce62"/><circle cx="62" cy="30" r="8" fill="#7cc46a"/></g><g fill="#3f8a3a"><circle cx="64" cy="60" r="3"/><circle cx="62" cy="30" r="2.5"/></g>',
+  zoo: water + '<path d="M46 34 Q26 16 8 28 M54 34 Q74 16 92 28" fill="none" stroke="#c9762e" stroke-width="2.6" stroke-linecap="round"/><path d="M46 70 L38 88 M54 70 L62 88" stroke="#c9762e" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="50" cy="52" rx="13" ry="21" fill="#f2a65a" stroke="#c9762e" stroke-width="2.5"/><path d="M38 48 H62 M39 56 H61 M41 63 H59" stroke="#c9762e" stroke-width="2"/><circle cx="50" cy="38" r="3.5" fill="#d23"/>'
+};
+const art = k => `<svg viewBox="0 0 100 100" aria-hidden="true">${A[k]}</svg>`;
+
+/* ---------- Paisagens ---------- */
+const row = (y, r, c, step, n, seed) => { let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${i * step + (i * seed % 17)}" cy="${y + (i * seed * 7 % 13)}" r="${r + (i * seed % 9)}" fill="${c}"/>`; return s; };
+const sky = (id, a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1200" height="240" fill="url(#${id})"/>`;
+const tree = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0 0 q-6 -30 8 -52 q10 -14 -4 -30" stroke="#6b4a2e" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="-2" cy="-86" rx="42" ry="18" fill="#7f9a3a"/><ellipse cx="24" cy="-72" rx="26" ry="12" fill="#6f8a30"/></g>`;
+const ipe = (x, y) => `<g transform="translate(${x},${y})"><path d="M0 0 q4 -30 -4 -60" stroke="#6b4a2e" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="-4" cy="-82" r="30" fill="#ffc914"/><circle cx="-30" cy="-66" r="20" fill="#f7b500"/><circle cx="22" cy="-66" r="22" fill="#ffd23f"/><circle cx="-6" cy="-100" r="18" fill="#ffd23f"/></g>`;
+const tuft = (x, y) => `<path d="M${x} ${y} q-4 -16 -12 -22 M${x} ${y} q0 -18 2 -26 M${x} ${y} q6 -14 14 -20" stroke="#9a7a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const SC = {
+  cerrado: () => sky('s1', '#8fd0ef', '#e6f5fa') + '<circle cx="1050" cy="60" r="38" fill="#ffd23f"/><path d="M0 150 Q200 112 400 140 T800 128 T1200 140 V240 H0Z" fill="#cdb66a"/>' + tree(160, 196, 1) + ipe(820, 200) + tree(1010, 200, .8) + '<path d="M0 182 Q300 152 600 176 T1200 170 V240 H0Z" fill="#e2b24f"/><path d="M0 216 Q400 196 800 212 T1200 204 V240 H0Z" fill="#c98c2f"/>' + tree(480, 214, .7) + [70, 330, 620, 700, 940, 1130].map(x => tuft(x, 214)).join(''),
+  lagoa: () => sky('s2', '#9ad6f0', '#eaf7fb') + '<circle cx="180" cy="56" r="34" fill="#ffd23f"/>' + row(124, 26, '#3f7a3f', 44, 29, 3) + row(134, 20, '#4f8f48', 52, 25, 5) + '<rect y="140" width="1200" height="100" fill="#3a9bc8"/><path d="M60 170 h120 M300 196 h160 M640 168 h120 M860 204 h180 M1040 178 h100" stroke="#bfe6f5" stroke-width="4" stroke-linecap="round"/>' + [[240, 210], [520, 180], [760, 220], [980, 186]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="34" ry="9" fill="#4f9a3a"/><ellipse cx="${x + 30}" cy="${y + 6}" rx="24" ry="7" fill="#5fae45"/><circle cx="${x + 4}" cy="${y - 8}" r="6" fill="#b48ad6"/><circle cx="${x + 14}" cy="${y - 10}" r="5" fill="#c9a3e6"/>`).join('') + '<path d="M1100 240 q-6 -60 4 -110 M1120 240 q2 -50 14 -96 M1140 240 q-2 -40 -14 -80" stroke="#6f8a30" stroke-width="5" fill="none"/>',
+  mata: () => sky('s3', '#a9dcf2', '#e8f6fb') + row(110, 34, '#6aa86a', 50, 26, 3) + row(150, 38, '#3f8a4a', 56, 23, 5) + row(196, 40, '#2f6b3a', 60, 22, 7) + '<path d="M300 240 v-70 M720 240 v-80" stroke="#5a3a1e" stroke-width="12"/><circle cx="300" cy="160" r="40" fill="#4f9a52"/><circle cx="720" cy="150" r="46" fill="#5aa75a"/><rect y="226" width="1200" height="14" fill="#3a2a1a"/>',
+  mar: () => sky('s4', '#4fb3e3', '#0d3b66') + '<path d="M120 0 L220 0 L420 240 L300 240 Z M600 0 L680 0 L820 240 L720 240 Z M940 0 L1000 0 L1080 240 L1000 240 Z" fill="#fff" opacity=".1"/><path d="M0 214 Q300 196 600 212 T1200 206 V240 H0Z" fill="#e8d29a"/>' + [80, 180, 860, 980, 1100].map((x, i) => `<path d="M${x} 214 q-12 -30 0 -60 t0 -60" stroke="${i % 2 ? '#2e9b6a' : '#1f7a52'}" stroke-width="8" fill="none" stroke-linecap="round"/>`).join('') + [[420, 120, 6], [440, 90, 4], [700, 150, 5], [720, 110, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#bfe6f5" stroke-width="2"/>`).join('')
+};
+const scene = (k, small, big) => `<section class="scene"><svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[k]()}</svg><div class="tag"><small>${small}</small><b>${big}</b></div></section>`;
+
+/* ---------- Cadeias e situações ---------- */
+const ROLES = ['Produtor', 'Consumidor primário', 'Consumidor secundário', 'Consumidor terciário', 'Consumidor quaternário'];
+const RD = ['fabrica o próprio alimento', 'come o produtor', 'come o consumidor primário', 'come o consumidor secundário', 'come o consumidor terciário'];
+const CH = {
+  f: [
+    { hab: 'Cerrado', sc: 'cerrado', c: ['capim', 'gaf', 'sapo', 'cobra'], d: 'cogu', x: [] },
+    { hab: 'Lagoa do Pantanal', sc: 'lagoa', c: ['algas', 'lambari', 'piranha', 'jacare'], d: 'bact', x: [] },
+    { hab: 'Mata Atlântica', sc: 'mata', c: ['arvore', 'lagarta', 'sabia', 'gaviao'], d: 'orelha', x: [] }
+  ],
+  m: [
+    { hab: 'Cerrado', sc: 'cerrado', c: ['capim', 'gaf', 'sapo', 'cobra', 'gaviao'], d: 'cogu', x: ['tubarao', 'fito'] },
+    { hab: 'Oceano', sc: 'mar', c: ['fito', 'zoo', 'sardinha', 'atum', 'tubarao'], d: 'bact', x: ['capim', 'gaf'] },
+    { hab: 'Pantanal', sc: 'lagoa', c: ['algas', 'lambari', 'piranha', 'jacare', 'onca'], d: 'bact', x: ['atum', 'sardinha'] }
+  ]
+};
+const WEB = ['capim', 'gaf', 'sapo', 'cobra'];
+const S1 = { ev: 'Os sapos sumiram', t: 'Pessoas caçaram todos os sapos da região. O que acontece com os gafanhotos?', k: 'pop',
+  o: [['Aumentam'], ['Diminuem', 'Os gafanhotos perderam o predador deles: não há motivo para diminuírem.'], ['Ficam iguais', 'Uma mudança na cadeia sempre afeta os vizinhos.']],
+  why: 'Sem o sapo, ninguém controla os gafanhotos: eles se multiplicam e comem muito capim, que diminui. A cobra fica sem comida e também diminui.',
+  s: { capim: [100, 92, 72, 52, 42, 40], gaf: [100, 140, 190, 225, 220, 210], sapo: [100, 40, 8, 0, 0, 0], cobra: [100, 88, 62, 40, 30, 26] } };
+const S2 = { ev: 'Uma seca forte', t: 'Quase não chove por meses e o capim seca. O que acontece com os animais da cadeia?', k: 'pop',
+  o: [['Todos diminuem, um depois do outro'], ['Só o gafanhoto diminui', 'Os outros animais dependem do gafanhoto, direta ou indiretamente: o efeito sobe pela cadeia.'], ['Aumentam, porque sobra espaço', 'Espaço não alimenta ninguém: sem capim, falta energia para todos.']],
+  why: 'O produtor é a base: toda a energia da cadeia começa nele. Com menos capim, diminuem os gafanhotos, depois os sapos e por fim as cobras.',
+  s: { capim: [100, 45, 30, 32, 40, 55], gaf: [100, 85, 50, 35, 34, 40], sapo: [100, 96, 74, 50, 40, 38], cobra: [100, 100, 90, 72, 56, 48] } };
+const S3 = { ev: 'As cobras desapareceram', t: 'Uma doença acabou com as cobras. O que acontece primeiro com os sapos?', k: 'pop',
+  o: [['Aumentam'], ['Diminuem', 'A cobra comia sapos. Sem ela, os sapos ficam mais seguros.'], ['Desaparecem também', 'Os sapos não comem cobras, então não ficam sem comida.']],
+  why: 'Sem predador, os sapos aumentam. Com mais sapos, os gafanhotos diminuem e o capim cresce mais. Um efeito puxa o outro: é o efeito cascata.',
+  s: { capim: [100, 100, 110, 124, 134, 136], gaf: [100, 92, 72, 56, 50, 50], sapo: [100, 130, 165, 180, 172, 162], cobra: [100, 40, 8, 0, 0, 0] } };
+const S4 = { ev: 'Veneno na lavoura', t: 'Um agrotóxico que não se decompõe cai no capim e fica guardado no corpo de quem come. Quem vai acumular MAIS veneno?', k: 'ven',
+  o: [['A cobra, no topo da cadeia'], ['O capim, que recebeu o veneno', 'O capim recebe o veneno espalhado. Quem come muito capim junta mais.'], ['O gafanhoto', 'O gafanhoto junta o veneno de muito capim, mas é comido pelo sapo, que junta o de muitos gafanhotos.'], ['Todos a mesma quantidade', 'O veneno não se espalha por igual: ele vai se concentrando a cada nível.']],
+  why: 'Cada animal come muitos seres do nível de baixo e guarda o veneno de todos eles. Por isso a concentração aumenta a cada nível: é a bioacumulação. Quem está no topo sofre mais.',
+  s: { capim: [0, 3, 4, 5, 5, 5], gaf: [0, 4, 9, 13, 15, 15], sapo: [0, 6, 18, 32, 42, 45], cobra: [0, 8, 28, 58, 86, 100] } };
+const S5 = { ev: 'A energia vai acabando', t: 'Só cerca de 10% da energia de um nível passa para o próximo. Se o capim tem 10.000 unidades de energia, quanto chega até a cobra?', k: 'en',
+  o: [['10'], ['100', '100 é o que chega ao sapo. Falta mais um passo até a cobra.'], ['1.000', '1.000 é o que chega ao gafanhoto.'], ['10.000', 'A energia não passa inteira: a maior parte é gasta para viver ou vira calor.']],
+  why: '10.000 → 1.000 → 100 → 10. A cada nível, a maior parte da energia é gasta para viver (respirar, se mexer) ou se perde como calor. Por isso as cadeias raramente passam de 4 ou 5 níveis.',
+  s: { capim: [100, 100, 100, 100, 100, 100], gaf: [100, 75, 75, 75, 75, 75], sapo: [100, 100, 50, 50, 50, 50], cobra: [100, 100, 100, 25, 25, 25] },
+  lab: { capim: '10.000', gaf: '1.000', sapo: '100', cobra: '10' } };
+const SIT = { f: [S1, S2, S3], m: [S1, S2, S3, S4, S5] };
+const KIND = { pop: ['População', '#e4572e', 240], ven: ['Veneno no corpo', '#7b4bd1', 100], en: ['Energia', '#f2b632', 100] };
+
+/* ---------- Estado ---------- */
+let S = null, anim = null;
+const chain = () => CH[S.lv][S.ci];
+const want = () => [...chain().c, chain().d];
+const maxScore = () => 300 + SIT[S.lv].length * 100;
+const roleOf = i => i < chain().c.length ? ROLES[i] : 'Decompositor';
+
+function newGame(lv) { stop(); S = { lv, ph: 1, ci: 0, score: 0, menu: false }; setChain(); render(); }
+function setChain() { const c = chain(); S.cards = sh([...c.c, c.d, ...c.x]); S.pl = Array(c.c.length + 1).fill(null); S.lock = S.pl.map(() => false); S.sel = null; S.fb = []; S.cp = 100; S.done = false; }
+function setSit() { S.ans = null; S.yr = 0; S.played = false; S.ord = sh(SIT[S.lv][S.si].o.map((_, i) => i)); }
+
+function place(k, i) {
+  if (S.lock[i] || S.done) return;
+  const from = S.pl.indexOf(k), prev = S.pl[i];
+  if (from >= 0) S.pl[from] = (prev && !S.lock[from]) ? prev : null;
+  S.pl[i] = k; S.sel = null; S.fb = [];
+}
+function unplace(k) { const i = S.pl.indexOf(k); if (i >= 0 && !S.lock[i]) S.pl[i] = null; S.sel = null; }
+function check() {
+  const c = chain(), w = want(); let bad = 0; S.fb = [];
+  S.pl.forEach((k, i) => {
+    if (S.lock[i] || !k) return;
+    if (k === w[i]) { S.lock[i] = true; return; }
+    bad++; S.pl[i] = null;
+    S.fb.push(c.x.includes(k) ? `${O[k].n} ${O[k].w}: não faz parte desta cadeia (${c.hab}).` : `${O[k].n} não fica no lugar de ${roleOf(i).toLowerCase()}. ${O[k].f}`);
+  });
+  S.cp = Math.max(30, S.cp - 15 * bad);
+  if (S.lock.every(Boolean)) { S.done = true; S.score += S.cp; }
+  render();
+}
+function nextChain() {
+  if (S.ci < 2) { S.ci++; setChain(); }
+  else { S.ph = 2; S.si = 0; setSit(); }
+  render(); scrollTo({ top: 0, behavior: 'smooth' });
+}
+function answer(i) {
+  if (S.ans != null) return;
+  S.ans = i; if (i === 0) S.score += 100;
+  render(); play();
+}
+function nextSit() {
+  stop();
+  if (S.si < SIT[S.lv].length - 1) { S.si++; setSit(); } else S.ph = 3;
+  render(); scrollTo({ top: 0, behavior: 'smooth' });
+}
+function stop() { if (anim) { clearInterval(anim); anim = null; } }
+function play() {
+  stop(); S.yr = 0; bars();
+  anim = setInterval(() => {
+    S.yr++; bars();
+    if (S.yr >= 5) { stop(); S.played = true; const b = $('nx'); if (b) b.disabled = false; }
+  }, 800);
+}
+function bars() {
+  if (!S || S.ph !== 2) return;
+  const s = SIT[S.lv][S.si], [, , mx] = KIND[s.k];
+  WEB.forEach(k => {
+    const v = s.s[k][S.yr], col = document.querySelector(`.col[data-k="${k}"]`); if (!col) return;
+    col.querySelector('.bar').style.height = Math.min(100, v / mx * 100) + '%';
+    col.classList.toggle('out', s.k === 'pop' && v === 0);
+    col.querySelector('.val').textContent = s.k === 'en' ? (S.ans != null && S.yr >= 3 ? s.lab[k] : '?') : s.k === 'pop' && v === 0 ? 'sumiu' : '';
+  });
+  const y = $('yr'); if (y) y.textContent = s.k === 'en' ? '' : `Ano ${S.yr}`;
+}
+
+/* ---------- Telas ---------- */
+const arrow = '<svg class="arr" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14 H22 M15 7 L22 14 L15 21" fill="none" stroke="#e4572e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const card = (k, locked) => `<button class="card ${S.sel === k ? 'sel' : ''}" data-k="${k}" ${locked ? 'disabled' : ''} aria-label="${O[k].n}">${art(k)}<span>${O[k].n}</span></button>`;
+const slot = i => {
+  const k = S.pl[i], lk = S.lock[i];
+  return `<div class="slot ${lk ? 'ok' : ''} ${S.sel && !lk ? 'tgt' : ''}" data-slot="${i}" ${S.sel && !lk ? 'tabindex="0" role="button"' : ''}><div class="lab"><div class="role">${roleOf(i)}</div><div class="rd">${i < chain().c.length ? RD[i] : 'transforma restos de todos em nutrientes'}</div></div><div class="holder">${k ? card(k, lk) : '<span class="ph2">Solte aqui</span>'}</div></div>`;
+};
+function chainV() {
+  const c = chain(), n = c.c.length, pool = S.cards.filter(k => !S.pl.includes(k)), left = S.pl.filter(x => !x).length;
+  let fb = '';
+  if (S.done) fb = `<div class="fb good"><b>Cadeia completa! +${S.cp} pontos</b><p class="flow">${c.c.map(k => O[k].n).join(' → ')}</p><p>As setas mostram o caminho da energia: de quem é comido para quem come. E quando qualquer um morre, ${O[c.d].n.toLowerCase()} transforma os restos em nutrientes, que voltam para o solo ou para a água e ajudam o produtor a crescer.</p><button class="btn" data-nextchain>${S.ci < 2 ? 'Próxima cadeia' : 'Ir para a fase 2: E se...?'}</button></div>`;
+  else if (S.fb.length) fb = `<div class="fb bad"><b>Alguns voltaram para a caixa. Veja por quê:</b><ul>${S.fb.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+  return scene(c.sc, `Fase 1 · cadeia ${S.ci + 1} de 3`, c.hab) + `<div class="wrap">
+<p class="ins">Arraste cada ser vivo para o seu lugar na cadeia alimentar, ou toque nele e depois no lugar.${c.x.length ? ' <b>Cuidado:</b> tem seres vivos que não moram aqui.' : ''}</p>
+<div class="chain">${Array.from({ length: n }, (_, i) => slot(i)).join(arrow)}</div>
+<div class="dec">${slot(n)}<p>Os decompositores recebem os restos de todos os níveis da cadeia: folhas caídas, fezes e animais mortos.</p></div>
+${S.done ? '' : `<div class="pool" data-pool>${pool.length ? pool.map(k => card(k, false)).join('') : '<span class="empty">Todos os seres vivos estão na cadeia.</span>'}</div>
+<div class="tools"><button class="btn" data-check ${left ? 'disabled' : ''}>Conferir</button><button class="btn ghostb" data-reset>Recomeçar esta cadeia</button><span class="left">${left ? (left > 1 ? `Faltam ${left} lugares` : 'Falta 1 lugar') : 'Tudo pronto: confira!'}</span></div>`}
+<div aria-live="polite">${fb}</div></div>`;
+}
+function sitV() {
+  const list = SIT[S.lv], s = list[S.si], [lab, cor] = KIND[s.k];
+  const cols = WEB.map(k => `<div class="col" data-k="${k}">${art(k)}<span>${O[k].n}</span><div class="track"><div class="bar" style="background:${cor}"></div></div><span class="val"></span></div>`).join('');
+  const opts = S.ord.map(i => { const c = S.ans == null ? '' : i === 0 ? 'yes' : i === S.ans ? 'no' : ''; return `<button class="opt ${c}" data-a="${i}" ${S.ans != null ? 'disabled' : ''}>${s.o[i][0]}</button>`; }).join('');
+  let fb = '';
+  if (S.ans != null) fb = `<div class="fb ${S.ans === 0 ? 'good' : 'bad'}"><b>${S.ans === 0 ? 'Previsão certa! +100 pontos' : 'Não foi dessa vez.'}</b>${S.ans ? `<p>${s.o[S.ans][1]}</p>` : ''}<p>${s.why}</p><div class="tools"><button class="btn" id="nx" data-nextsit ${S.played ? '' : 'disabled'}>${S.si < list.length - 1 ? 'Próxima situação' : 'Ver meu resultado'}</button><button class="btn ghostb" data-replay>Ver de novo</button></div></div>`;
+  return scene('cerrado', `Fase 2 · E se...? · situação ${S.si + 1} de ${list.length}`, s.ev) + `<div class="wrap"><div class="two">
+<div class="web"><div class="webtop"><b>${lab}</b><span class="yr" id="yr"></span></div><div class="cols">${cols}</div>
+<p class="cap">${s.k === 'en' ? 'A barra mostra quanta energia chega a cada nível.' : S.ans == null ? 'Faça sua previsão: depois você vê o que acontece ao longo de 5 anos.' : 'As setas mostram quem é comido por quem.'}</p></div>
+<div class="ask"><p class="q">${s.t}</p>${opts}<div aria-live="polite">${fb}</div></div>
+</div></div>`;
+}
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z" fill="${on ? '#f2c230' : 'none'}" stroke="#c99a00" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function endV() {
+  const mx = maxScore(), pc = S.score / mx, st = pc >= .85 ? 3 : pc >= .6 ? 2 : 1, other = S.lv === 'f' ? 'm' : 'f';
+  const learned = ['Os produtores (plantas, algas) fabricam o próprio alimento com a luz do sol e são a base de toda cadeia.', 'Os consumidores comem outros seres vivos. A energia passa de um nível para o próximo.', 'Os decompositores, como fungos e bactérias, transformam restos em nutrientes para o solo e a água.', 'Quando um ser vivo some ou diminui, toda a cadeia sente: o equilíbrio do ecossistema muda.'];
+  if (S.lv === 'm') learned.push('Venenos que não se decompõem se acumulam mais em quem está no topo da cadeia (bioacumulação).', 'Só cerca de 10% da energia passa de um nível para o outro, por isso as cadeias são curtas.');
+  return scene('mata', 'Fim de jogo', 'Ecossistema completo!') + `<div class="wrap intro">
+<div class="stars" aria-label="${st} de 3 estrelas">${[0, 1, 2].map(i => star(i < st)).join('')}</div>
+<p><b>${S.score} de ${mx} pontos</b> no nível ${S.lv === 'f' ? 'fácil' : 'médio'}.</p>
+<h2>O que você aprendeu</h2><ul class="recap">${learned.map(t => `<li>${t}</li>`).join('')}</ul>
+<div class="tools"><button class="btn" data-lv="${S.lv}">Jogar de novo</button><button class="btn ghostb" data-lv="${other}">Jogar o nível ${other === 'f' ? 'fácil' : 'médio'}</button></div></div>`;
+}
+function introV() {
+  return scene('cerrado', 'Biologia · ecologia', 'Quem come quem?') + `<div class="wrap intro">
+<h2>Monte o Ecossistema</h2>
+<p><b>Fase 1:</b> monte três cadeias alimentares, de ambientes diferentes, arrastando cada ser vivo para o seu lugar: produtor, consumidores e decompositor.</p>
+<p><b>Fase 2:</b> “E se...?” Preveja o que acontece com o ecossistema quando um ser vivo some, e veja as populações mudarem ano a ano.</p>
+<div class="lvs">
+<button class="lvb" data-lv="f"><span class="minis">${art('capim')}${art('gaf')}${art('sapo')}</span><b>Fácil</b><span>Cadeias de 4 níveis e 3 situações para prever.</span></button>
+<button class="lvb" data-lv="m"><span class="minis">${art('fito')}${art('atum')}${art('tubarao')}</span><b>Médio</b><span>Cadeias de 5 níveis com intrusos, mais bioacumulação e energia.</span></button>
+</div>${S && S.ph !== 3 ? '<button class="btn ghostb" data-close>Voltar ao jogo</button>' : ''}</div>`;
+}
+
+function render() {
+  $('stats').hidden = !S || S.menu;
+  $('ph').textContent = !S || S.menu ? '' : S.ph === 1 ? 'Fase 1 · cadeias alimentares' : S.ph === 2 ? 'Fase 2 · E se...?' : 'Resultado';
+  if (S) $('pts').textContent = S.score;
+  const m = $('main');
+  if (!S || S.menu) m.innerHTML = introV();
+  else if (S.ph === 1) m.innerHTML = chainV();
+  else if (S.ph === 2) { m.innerHTML = sitV(); bars(); }
+  else m.innerHTML = endV();
+}
+
+/* ---------- Arrastar e tocar ---------- */
+let drag = null, skip = false;
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.card[data-k]');
+  if (!c || c.disabled || !S || S.ph !== 1 || S.done || e.button > 0) return;
+  drag = { k: c.dataset.k, el: c, x: e.clientX, y: e.clientY, on: false, g: null };
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+    drag.on = true;
+    const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
+    g.classList.add('ghost'); g.style.width = r.width + 'px'; drag.dx = drag.x - r.left; drag.dy = drag.y - r.top;
+    document.body.appendChild(g); drag.g = g; drag.el.classList.add('lift');
+  }
+  e.preventDefault();
+  if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
+  drag.g.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) rotate(-3deg)`;
+  document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  drag.g.hidden = true; const t = document.elementFromPoint(e.clientX, e.clientY); drag.g.hidden = false;
+  const z = t && t.closest('.slot:not(.ok),[data-pool]'); if (z) z.classList.add('over');
+}, { passive: false });
+function endDrag(e, cancel) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.on) return;
+  skip = true; setTimeout(() => skip = false, 0);
+  d.g.remove(); d.el.classList.remove('lift');
+  document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  if (cancel) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY), sl = t && t.closest('.slot'), pl = t && t.closest('[data-pool]');
+  if (sl) place(d.k, +sl.dataset.slot); else if (pl) unplace(d.k); else return;
+  render();
+}
+document.addEventListener('pointerup', e => endDrag(e, false));
+document.addEventListener('pointercancel', e => endDrag(e, true));
+
+document.addEventListener('click', e => {
+  if (skip) return;
+  const t = e.target.closest('[data-lv],[data-menu],[data-close],.card[data-k],[data-slot],[data-check],[data-reset],[data-nextchain],[data-a],[data-nextsit],[data-replay]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.lv) { newGame(d.lv); scrollTo({ top: 0 }); return; }
+  if ('menu' in d) { if (S) { stop(); S.menu = true; render(); } return; }
+  if ('close' in d) { if (S) { S.menu = false; if (S.ph === 2 && S.ans != null) { S.yr = 5; S.played = true; } render(); } return; }
+  if (!S || S.menu) return;
+  if (d.k) {
+    if (S.done) return;
+    const inSlot = S.pl.indexOf(d.k);
+    if (S.sel && S.sel !== d.k && inSlot >= 0) place(S.sel, inSlot);
+    else if (inSlot >= 0 && !S.sel) unplace(d.k);
+    else S.sel = S.sel === d.k ? null : d.k;
+    render(); return;
+  }
+  if (d.slot != null) { if (S.sel) { place(S.sel, +d.slot); render(); } return; }
+  if ('check' in d) check();
+  else if ('reset' in d) { const c = chain(); S.pl = S.pl.map((k, i) => S.lock[i] ? k : null); S.sel = null; S.fb = []; S.cards = sh(S.cards); render(); void c; }
+  else if ('nextchain' in d) nextChain();
+  else if (d.a != null) answer(+d.a);
+  else if ('nextsit' in d) nextSit();
+  else if ('replay' in d) play();
+});
+document.addEventListener('keydown', e => {
+  const s = e.target.closest && e.target.closest('[data-slot][role=button]');
+  if (s && (e.key === 'Enter' || e.key === ' ') && e.target === s) { e.preventDefault(); s.click(); }
+});
+
+window.claude?.hot?.snapshot(() => S);
+const boot = d => { if (d && d.lv && CH[d.lv]) { S = d; if (S.ph === 2 && S.ans != null) { S.yr = 5; S.played = true; } } render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

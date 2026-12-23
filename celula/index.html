@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuja da Célula</title>
+<meta name="claude:search" content="Jogo educativo de biologia no estilo escape room: o jogador está encolhido dentro de uma célula, pilota um minissubmarino e precisa descobrir as organelas por pistas e responder perguntas para juntar as letras da senha e sair. Tem nível fácil (célula animal) e médio (célula vegetal), mapa ilustrado da célula, pontos, dicas e explicação a cada resposta. Quiz de ciências para o ensino fundamental.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2230;--panel:#113447;--deep:#0d2a3a;--line:#2b5d73;--ink:#eef8f7;--muted:#a8c6cc;--acc:#ffd23f;--ok:#5ce1a8;--bad:#ff8080;--dark:#14212b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.room:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:16px max(16px,3vw) 14px;max-width:1320px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,48px)/1.05 'Baloo 2',system-ui,sans-serif;margin:0;color:var(--acc)}
+.lvl{font-weight:800;color:var(--muted)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-left:auto}
+.stats[hidden]{display:none}
+.stat{color:var(--muted);font-size:14px;font-weight:700}
+.stat b{font:800 22px 'Baloo 2',sans-serif;color:var(--ink);margin-left:4px}
+.slots{display:flex;gap:6px}
+.slots span{display:grid;place-items:center;width:32px;height:40px;border-radius:9px;border:2px dashed var(--line);font:800 23px 'Baloo 2',sans-serif;color:var(--dark)}
+.slots span.got{background:var(--acc);border:2px solid var(--acc)}
+.menu{background:transparent;border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:44px;font-weight:800}
+.menu:hover{border-color:var(--acc)}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start;padding:0 max(16px,3vw) 28px;max-width:1320px;margin:0 auto}
+@media(max-width:880px){.game{grid-template-columns:minmax(0,1fr)}}
+.stage{background:radial-gradient(circle at 50% 48%,#1d5a74 0,#0f3346 55%,#0b2230 78%);border-radius:28px;padding:10px}
+#map{display:block;width:100%;height:auto}
+.room{cursor:pointer;outline:none}
+.hl{opacity:0;transition:opacity .2s}
+.room:hover .hl,.room:focus-visible .hl{opacity:1}
+#sub{transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.pulse{animation:pl 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{from{transform:scale(1);opacity:.9}to{transform:scale(1.8);opacity:0}}
+.lbl{font:800 19px 'Baloo 2',sans-serif;fill:var(--dark);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.bt{font:800 22px 'Baloo 2',sans-serif;fill:var(--dark);pointer-events:none}
+.cyto{font:italic 700 18px Nunito,sans-serif}
+.panel{background:var(--panel);border-radius:28px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font:800 30px/1.1 'Baloo 2',sans-serif;margin:0 0 6px}
+.panel p{margin:0 0 12px}
+.step{color:var(--acc);font-weight:800}
+.q{font-size:18px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;min-height:50px;padding:12px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.no{border-color:var(--bad);opacity:.6;text-decoration:line-through}
+.opt.yes{border-color:var(--ok);background:#0f4a3c}
+.opt.gone{opacity:.25}
+.opt:disabled{cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{min-height:46px;padding:10px 18px;border-radius:14px;border:0;background:var(--acc);color:var(--dark);font-weight:800}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.fb{margin-top:14px;padding:14px 16px;border-radius:16px}
+.fb p{margin:6px 0 10px}
+.fb.good{background:#114a3b}
+.fb.bad{background:#4a2030}
+.back{background:none;border:0;color:var(--muted);font-weight:800;padding:6px 0;min-height:44px;margin-bottom:4px}
+.back:hover{color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.it{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--deep);text-align:left;font-weight:700}
+.it:hover{border-color:var(--acc)}
+.dot{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--dark);font:800 18px 'Baloo 2',sans-serif}
+.dot.ok{background:var(--ok)}.dot.half{background:#fff}.dot.lock{background:var(--bad)}
+.big{font:800 34px 'Baloo 2',sans-serif;color:var(--acc)}
+.word{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.word span{display:grid;place-items:center;width:46px;height:56px;border-radius:12px;border:2px dashed var(--acc);font:800 30px 'Baloo 2',sans-serif;color:var(--acc)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.tiles button{width:54px;height:58px;border:0;border-radius:12px;background:var(--acc);color:var(--dark);font:800 30px 'Baloo 2',sans-serif}
+.tiles button:disabled{opacity:.2;cursor:default}
+.ov{position:fixed;inset:0;background:rgba(5,18,26,.84);display:grid;place-items:center;padding:16px;overflow:auto;z-index:10}
+.ov[hidden]{display:none}
+.box{background:var(--panel);border-radius:28px;max-width:700px;width:100%;padding:clamp(20px,4vw,36px)}
+.box h2{font:800 clamp(34px,5vw,50px)/1.05 'Baloo 2',sans-serif;color:var(--acc);margin:0 0 12px}
+.box h3{font:800 22px 'Baloo 2',sans-serif;margin:18px 0 4px}
+.box p{margin:0 0 10px;font-size:17px}
+.lvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+.lvb{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:16px;border-radius:20px;border:2px solid var(--line);background:var(--deep)}
+.lvb:hover{border-color:var(--acc)}
+.lvb svg{width:120px;height:80px;margin-bottom:6px}
+.lvb b{font:800 26px 'Baloo 2',sans-serif;color:var(--acc)}
+.lvb span{color:var(--muted)}
+.stars{display:flex;gap:8px;margin:4px 0 8px}.stars svg{width:52px;height:52px}
+.recap{padding-left:20px;color:var(--muted);margin:6px 0 18px}.recap li{margin:3px 0}
+@media(max-width:520px){.lvs,.list{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fuja da Célula</h1>
+  <span class="lvl" id="lvl"></span>
+  <div class="stats" id="stats" hidden>
+    <div class="slots" id="slots" aria-label="Letras da senha"></div>
+    <span class="stat">Pontos<b id="pts">0</b></span>
+    <span class="stat">Tempo<b id="time">0:00</b></span>
+    <button class="menu" data-menu>Menu</button>
+  </div>
+</header>
+<main class="game">
+  <section class="stage">
+    <svg id="map" viewBox="0 0 800 560" role="group" aria-label="Mapa da célula">
+      <g id="art"></g>
+      <g id="marks" pointer-events="none"></g>
+      <g id="sub" pointer-events="none"><g id="subin">
+        <circle cx="-46" cy="-6" r="3.5" fill="#fff" opacity=".7"/><circle cx="-54" cy="-15" r="2.5" fill="#fff" opacity=".6"/>
+        <path d="M-25,0 L-38,-12 L-38,12 Z" fill="#e0a800" stroke="#a87e00" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="-7" y="-25" width="14" height="12" rx="3" fill="#ffd23f" stroke="#a87e00" stroke-width="3"/>
+        <ellipse rx="28" ry="15" fill="#ffd23f" stroke="#a87e00" stroke-width="3"/>
+        <circle cx="10" cy="0" r="7" fill="#9be7ff" stroke="#a87e00" stroke-width="3"/>
+        <path d="M-18,-8 q8,-5 18,-5" stroke="#fff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+      </g></g>
+    </svg>
+  </section>
+  <aside class="panel" id="panel"><p>Carregando o laboratório…</p></aside>
+</main>
+<div class="ov" id="ov" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const sh = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Glossário ---------- */
+const G = {
+  nucleo: ['Núcleo', 'O núcleo guarda o DNA e comanda a célula.'],
+  mito: ['Mitocôndria', 'A mitocôndria é a usina de energia: libera a energia do alimento.'],
+  ribo: ['Ribossomo', 'O ribossomo monta as proteínas.'],
+  re: ['Retículo endoplasmático', 'O retículo endoplasmático é uma rede de canais que transporta substâncias.'],
+  golgi: ['Complexo de Golgi', 'O complexo de Golgi embala e despacha substâncias.'],
+  liso: ['Lisossomo', 'O lisossomo digere restos com suas enzimas.'],
+  cloro: ['Cloroplasto', 'O cloroplasto faz a fotossíntese e fabrica o alimento da planta.'],
+  vac: ['Vacúolo', 'O vacúolo guarda água e sais e deixa a célula firme.'],
+  memb: ['Membrana plasmática', 'A membrana plasmática controla o que entra e o que sai da célula.'],
+  parede: ['Parede celular', 'A parede celular protege e dá forma à célula vegetal.']
+};
+
+/* ---------- Níveis ---------- */
+const LV = {
+  f: {
+    nome: 'Fácil', cel: 'célula animal', word: 'CELULA', start: [530, 385],
+    clue: 'a menor unidade viva que forma todos os seres vivos.',
+    rooms: [
+      { id: 'nucleo', d: 'nuc', x: 400, y: 262, r: 86, h: 92, bx: 400, by: 168, L: 'C', ops: ['nucleo', 'mito', 'liso'],
+        t: 'Sou o centro de comando. Guardo o DNA, o manual de instruções que diz como a célula funciona.',
+        q: { t: 'O que fica guardado dentro do núcleo?', o: [['O material genético (DNA)'], ['A energia da célula', 'A energia é liberada na mitocôndria, não no núcleo.'], ['Os restos que a célula vai digerir', 'Quem cuida dos restos é o lisossomo.']],
+          why: 'O DNA fica no núcleo. Esticado, o DNA de uma só célula humana teria cerca de 2 metros!' } },
+      { id: 'mito', d: 'mito', x: 172, y: 222, a: -18, s: 1, bx: 172, by: 150, L: 'E', ops: ['mito', 'ribo', 'nucleo'],
+        t: 'Sou a usina de energia. Uso o oxigênio para quebrar o açúcar do alimento e liberar energia.',
+        q: { t: 'Como se chama o processo que acontece dentro da mitocôndria?', o: [['Respiração celular'], ['Fotossíntese', 'A fotossíntese acontece no cloroplasto, que as células animais não têm.'], ['Digestão', 'A digestão dos alimentos acontece no sistema digestório. Dentro da célula, quem digere é o lisossomo.']],
+          why: 'Na respiração celular, a glicose e o oxigênio viram energia, gás carbônico e água. Células de músculo têm centenas de mitocôndrias!' } },
+      { id: 'ribo', d: 'ribo', x: 238, y: 402, h: 52, bx: 238, by: 350, L: 'L', ops: ['ribo', 'liso', 'golgi'],
+        t: 'Sou bem pequenininho e não tenho membrana. Monto as proteínas da célula, peça por peça.',
+        q: { t: 'As proteínas são montadas com pequenas peças. Como elas se chamam?', o: [['Aminoácidos'], ['Glicoses', 'A glicose é um açúcar, usado como combustível. As peças das proteínas são os aminoácidos.'], ['Células', 'É o contrário: as proteínas é que fazem parte das células.']],
+          why: 'O ribossomo liga aminoácidos, um a um, como contas de um colar. As proteínas formam músculos, cabelo, unhas e enzimas.' } },
+      { id: 're', d: 're', x: 570, y: 136, hy: 160, h: 70, bx: 570, by: 92, L: 'U', ops: ['re', 'mito', 'nucleo'],
+        t: 'Sou uma rede de canais e bolsinhas achatadas. Transporto substâncias de um lado para o outro da célula.',
+        q: { t: 'Quando o retículo tem ribossomos grudados nele, recebe o nome de:', o: [['Retículo rugoso'], ['Retículo liso', 'O liso é o que NÃO tem ribossomos. Ele produz gorduras (lipídios).'], ['Retículo duro', 'Esse nome não existe na Biologia.']],
+          why: 'Os ribossomos grudados deixam a superfície áspera, por isso o nome rugoso. Ele ajuda a fabricar proteínas.' } },
+      { id: 'golgi', d: 'golgi', x: 640, y: 292, hy: 300, h: 66, bx: 640, by: 236, L: 'L', ops: ['golgi', 'ribo', 'mito'],
+        t: 'Sou o correio da célula: recebo substâncias, embalo e despacho para onde precisam ir.',
+        q: { t: 'Depois de embaladas, as substâncias viajam em bolsinhas chamadas:', o: [['Vesículas'], ['Cromossomos', 'Cromossomos são o DNA enrolado, dentro do núcleo.'], ['Neurônios', 'Neurônios são células do sistema nervoso, não bolsinhas.']],
+          why: 'As vesículas levam as substâncias até a membrana ou para outras partes da célula. Os lisossomos também nascem de vesículas do Golgi.' } },
+      { id: 'liso', d: 'liso', x: 430, y: 445, h: 52, bx: 430, by: 398, L: 'A', ops: ['liso', 'nucleo', 're'],
+        t: 'Sou a equipe de limpeza. Tenho enzimas que digerem restos e partes velhas da célula.',
+        q: { t: 'O que o lisossomo usa para digerir as coisas?', o: [['Enzimas digestivas'], ['Luz do sol', 'A luz do sol é usada na fotossíntese, pelas plantas.'], ['Oxigênio', 'O oxigênio é usado pela mitocôndria para liberar energia.']],
+          why: 'As enzimas quebram restos em pedaços pequenos que a célula reaproveita. Os glóbulos brancos usam lisossomos para digerir bactérias.' } }
+    ],
+    exit: { id: 'exit', name: 'memb', x: 772, y: 280, hx: 760, h: 50, bx: 716, by: 206,
+      q: { t: 'Eu controlo o que entra e o que sai da célula. Por isso dizemos que sou:', o: [['Seletiva: deixo passar algumas coisas e barro outras'], ['Totalmente fechada: nada passa', 'Se nada passasse, a célula não receberia alimento nem oxigênio.'], ['Totalmente aberta: tudo passa', 'Se tudo passasse, entrariam substâncias perigosas para a célula.']],
+        why: 'A membrana é seletiva (ou semipermeável): deixa entrar alimento e oxigênio e deixa sair o que a célula não quer.' } }
+  },
+  m: {
+    nome: 'Médio', cel: 'célula vegetal', word: 'PLANTA', start: [300, 430],
+    clue: 'ser vivo que faz fotossíntese, como esta célula.',
+    rooms: [
+      { id: 'nucleo', d: 'nuc', x: 150, y: 172, r: 68, h: 74, bx: 150, by: 84, L: 'P', ops: ['nucleo', 'vac', 'cloro', 'ribo'],
+        t: 'Comando a célula. Quando ela vai se dividir, meu DNA se enrola e forma os cromossomos.',
+        q: { t: 'Por que se diz que o núcleo é o centro de controle da célula?', o: [['Porque o DNA traz as instruções para fabricar as proteínas'], ['Porque produz toda a energia da célula', 'Quem libera energia é a mitocôndria.'], ['Porque é a maior estrutura da célula', 'Na célula vegetal o maior costuma ser o vacúolo. E tamanho não é o motivo.'], ['Porque fabrica a glicose', 'A glicose é fabricada no cloroplasto, pela fotossíntese.']],
+          why: 'As instruções do DNA dizem quais proteínas fabricar, e as proteínas fazem quase todo o trabalho da célula.' } },
+      { id: 'cloro', d: 'cloro', x: 655, y: 112, a: 8, s: 1, bx: 655, by: 60, L: 'L', ops: ['cloro', 'mito', 'vac', 'golgi'],
+        t: 'Sou verde por causa da clorofila. Capturo a luz do sol para fabricar alimento.',
+        q: { t: 'Na fotossíntese, quais ingredientes o cloroplasto usa para fabricar glicose?', o: [['Gás carbônico, água e luz'], ['Oxigênio e glicose', 'Oxigênio e glicose são o que a fotossíntese produz, não o que ela usa.'], ['Só água', 'Só água não basta: também entram o gás carbônico do ar e a energia da luz.'], ['Oxigênio e luz', 'O oxigênio sai da fotossíntese. Quem entra é o gás carbônico.']],
+          why: 'A planta fabrica glicose e solta oxigênio no ar. Boa parte do oxigênio que respiramos vem daí.' } },
+      { id: 'mito', d: 'mito', x: 150, y: 422, a: 15, s: .95, bx: 150, by: 362, L: 'A', ops: ['mito', 'cloro', 'nucleo', 'ribo'],
+        t: 'As plantas também precisam de mim: libero a energia guardada na glicose que o cloroplasto fabricou.',
+        q: { t: 'Quando uma planta faz respiração celular?', o: [['Dia e noite, o tempo todo'], ['Só à noite', 'Ela respira de dia também. De dia, a fotossíntese só é maior que a respiração.'], ['Só de dia', 'À noite não há fotossíntese, mas a respiração continua.'], ['Nunca: planta só faz fotossíntese', 'Esse é um erro comum! Toda célula viva precisa liberar energia, e isso é respiração.']],
+          why: 'Toda célula viva respira o tempo todo. A planta tem cloroplastos e mitocôndrias: fabrica o alimento e também o usa.' } },
+      { id: 'vac', d: 'vac', x: 440, y: 285, rx: 170, ry: 122, bx: 440, by: 285, L: 'N', ops: ['vac', 'liso', 'nucleo', 'cloro'],
+        t: 'Sou uma bolsa enorme, cheia de água e sais. Quando estou cheio, a célula fica firme.',
+        q: { t: 'Por que uma planta sem água murcha?', o: [['O vacúolo perde água e a célula fica mole'], ['A parede celular derrete', 'A parede é resistente, feita de celulose. Ela não derrete.'], ['Os cloroplastos ficam sem luz', 'Falta de luz atrapalha a fotossíntese, mas quem murcha a planta é a falta de água.'], ['O núcleo encolhe', 'O núcleo não muda de tamanho por isso.']],
+          why: 'Cheio de água, o vacúolo empurra a célula contra a parede, como um balão. Sem água, ele murcha e a planta cai.' } },
+      { id: 'ribo', d: 'ribo', x: 690, y: 300, h: 52, bx: 690, by: 252, L: 'T', ops: ['ribo', 'vac', 'mito', 'golgi'],
+        t: 'Não tenho membrana. Fico solto no citoplasma ou grudado no retículo, montando proteínas.',
+        q: { t: 'Qual destas estruturas a célula animal NÃO tem?', o: [['Cloroplasto'], ['Ribossomo', 'Ribossomos existem em todas as células, até nas bactérias.'], ['Mitocôndria', 'Animais e plantas têm mitocôndrias.'], ['Núcleo', 'Células animais e vegetais têm núcleo.']],
+          why: 'A célula animal não tem cloroplasto, não tem parede celular e não tem o vacúolo grande. Por isso o animal precisa comer.' } },
+      { id: 'golgi', d: 'golgi', x: 440, y: 462, hy: 470, h: 60, bx: 440, by: 420, L: 'A', ops: ['golgi', 're', 'liso', 'cloro'],
+        t: 'Embalo e despacho substâncias. Na célula vegetal, também ajudo a construir a parede celular.',
+        q: { t: 'Qual é o caminho de uma proteína que vai ser enviada para fora da célula?', o: [['Ribossomo → Retículo → Golgi → Membrana'], ['Golgi → Ribossomo → Núcleo → Membrana', 'A proteína começa a ser montada no ribossomo, não no Golgi.'], ['Membrana → Golgi → Retículo → Ribossomo', 'Esse é o caminho ao contrário.'], ['Retículo → Mitocôndria → Golgi → Ribossomo', 'A mitocôndria não faz parte desse caminho: ela libera energia.']],
+          why: 'O ribossomo monta, o retículo transporta, o Golgi embala e a vesícula leva até a membrana, que solta a proteína para fora.' } }
+    ],
+    exit: { id: 'exit', name: 'parede', x: 784, y: 290, hx: 770, h: 50, bx: 735, by: 400,
+      q: { t: 'Sou a parede da célula vegetal, firme e resistente. Do que sou feita, principalmente?', o: [['Celulose'], ['Clorofila', 'A clorofila é o pigmento verde dos cloroplastos.'], ['Gordura', 'As gorduras (lipídios) formam a membrana plasmática, não a parede.'], ['Plástico', 'A parede é natural, fabricada pela própria célula.']],
+        why: 'A celulose é a mesma fibra usada para fazer papel. A célula animal não tem parede celular.' } }
+  }
+};
+
+/* ---------- Desenhos ---------- */
+const nuc = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#9b7be0" stroke="#5b3ea8" stroke-width="6"/>
+<path d="M${x - r * .55},${y + r * .25} q${r * .2},${-r * .35} ${r * .4},0 t${r * .4},0 M${x - r * .3},${y + r * .58} q${r * .2},${-r * .3} ${r * .4},0 t${r * .4},0 M${x + r * .05},${y - r * .5} q${r * .15},${r * .25} ${r * .3},0" fill="none" stroke="#6e4fc0" stroke-width="4" stroke-linecap="round"/>
+<circle cx="${x + r * .22}" cy="${y - r * .12}" r="${r * .3}" fill="#4a2d91"/>
+<path d="M${x - r * .72},${y - r * .18} A${r * .75},${r * .75} 0 0 1 ${x - r * .12},${y - r * .72}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>`;
+const mito = (x, y, a, s = 1) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><ellipse rx="62" ry="30" fill="#ff9a52" stroke="#c4561c" stroke-width="5"/><ellipse rx="52" ry="21" fill="#ffc08a"/><path d="M-44,0 L-36,-15 L-28,15 L-20,-15 L-12,15 L-4,-15 L4,15 L12,-15 L20,15 L28,-15 L36,15 L44,0" fill="none" stroke="#c4561c" stroke-width="4" stroke-linejoin="round"/><path d="M-40,-20 Q0,-34 40,-20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></g>`;
+const ribo = (x, y) => [[0, 0], [15, 6], [-13, 8], [5, -13], [-17, -8], [21, -9], [-4, 17], [14, 20]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${y + dy}" r="6.5" fill="#2d3a78" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/>`).join('');
+const re = (x, y) => { let s = ''; for (let i = 0; i < 4; i++) { const yy = y + i * 20; s += `<path d="M${x - 80},${yy} q20,-14 40,0 t40,0 t40,0 t40,0" fill="none" stroke="#4c8fd6" stroke-width="10" stroke-linecap="round"/>`; for (let j = 0; j < 5; j++) s += `<circle cx="${x - 72 + j * 36}" cy="${yy + (j % 2 ? 9 : -9)}" r="3.6" fill="#2d3a78"/>`; } return s; };
+const golgi = (x, y) => { let s = ''; for (let i = 0; i < 4; i++) { const w = 58 - i * 6, yy = y + i * 15; s += `<path d="M${x - w},${yy} Q${x},${yy - 34} ${x + w},${yy}" fill="none" stroke="#f0b429" stroke-width="10" stroke-linecap="round"/>`; } return s + [[66, 6, 7], [-68, 30, 6], [74, 38, 6]].map(([dx, dy, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#f7cf62" stroke="#c48a00" stroke-width="2.5"/>`).join(''); };
+const liso = (x, y) => [[0, 0, 17], [42, 14, 13], [-38, 16, 12]].map(([dx, dy, r]) => `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" fill="#2bb3a3" stroke="#147a70" stroke-width="4"/><circle cx="${x + dx - r * .3}" cy="${y + dy + r * .2}" r="${r * .2}" fill="#147a70"/><circle cx="${x + dx + r * .3}" cy="${y + dy - r * .15}" r="${r * .15}" fill="#147a70"/>`).join('');
+const cloro = (x, y, a, s = 1) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${s})"><ellipse rx="56" ry="28" fill="#55b85a" stroke="#2e7d32" stroke-width="5"/>${[-32, -11, 10, 31].map(gx => [0, 1, 2].map(k => `<rect x="${gx - 8}" y="${-11 + k * 8}" width="16" height="6" rx="3" fill="#1f6b2a"/>`).join('')).join('')}<path d="M-36,-14 Q0,-30 36,-14" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+const vac = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#a6dcf0" stroke="#4f9fc0" stroke-width="5"/><path d="M${x - rx * .7},${y - ry * .35} Q${x - rx * .45},${y - ry * .85} ${x},${y - ry * .88}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/>`;
+const door = (x, y) => `<rect x="${x - 17}" y="${y - 46}" width="14" height="92" rx="7" fill="#ffd23f" stroke="#a87e00" stroke-width="3"/><rect x="${x + 3}" y="${y - 46}" width="14" height="92" rx="7" fill="#ffd23f" stroke="#a87e00" stroke-width="3"/>`;
+const draw = r => ({ nuc: () => nuc(r.x, r.y, r.r), mito: () => mito(r.x, r.y, r.a, r.s), ribo: () => ribo(r.x, r.y), re: () => re(r.x, r.y), golgi: () => golgi(r.x, r.y), liso: () => liso(r.x, r.y), cloro: () => cloro(r.x, r.y, r.a, r.s), vac: () => vac(r.x, r.y, r.rx, r.ry) })[r.d]();
+
+function dots(n, seed, inside) {
+  let s = seed, out = '';
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0, k = 0; i < n && k < 2000; k++) {
+    const x = 40 + rnd() * 720, y = 40 + rnd() * 480;
+    if (!inside(x, y)) continue;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#2d3a78" opacity=".55"/>`; i++;
+  }
+  return out;
+}
+const artA = () => `<ellipse cx="400" cy="280" rx="374" ry="254" fill="#ffd7e1" stroke="#ff6f91" stroke-width="16"/>
+<ellipse cx="400" cy="280" rx="361" ry="241" fill="none" stroke="#ffadc2" stroke-width="3" stroke-dasharray="3 8"/>
+<path d="M120,170 Q180,70 330,48" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round"/>
+${dots(46, 7, (x, y) => ((x - 400) / 350) ** 2 + ((y - 280) / 235) ** 2 < .92)}
+${mito(565, 448, 28, .72)}
+<circle cx="520" cy="230" r="8" fill="#f7cf62" stroke="#c48a00" stroke-width="2.5"/><circle cx="300" cy="140" r="7" fill="#f7cf62" stroke="#c48a00" stroke-width="2.5"/>
+<text x="300" y="508" class="cyto" fill="#c0507a" text-anchor="middle">citoplasma</text>`;
+const artV = () => `<rect x="14" y="14" width="772" height="532" rx="44" fill="#b9dd9c" stroke="#2f7d3a" stroke-width="12"/>
+<rect x="34" y="34" width="732" height="492" rx="30" fill="#eaf6dc" stroke="#7fbf63" stroke-width="3"/>
+<path d="M62,120 Q70,62 130,50" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="8" stroke-linecap="round"/>
+${dots(40, 11, (x, y) => x > 50 && x < 750 && y > 50 && y < 510)}
+${cloro(300, 78, -6, .78)}${cloro(88, 296, 82, .72)}${cloro(615, 500, -8, .7)}${cloro(282, 500, 4, .7)}
+<text x="196" y="316" class="cyto" fill="#4f8a3a" text-anchor="middle">citoplasma</text>`;
+
+/* ---------- Estado ---------- */
+let S = null, drawn = null, subX = null, subY = null, dir = 1;
+const lvOf = () => LV[S ? S.lv : 'f'];
+const room = id => id === 'exit' ? lvOf().exit : lvOf().rooms.find(r => r.id === id);
+const prog = id => S.p[id] || 0;
+const allDone = () => lvOf().rooms.every(r => prog(r.id) >= 2);
+const nm = r => r.id === 'exit' ? G[r.name][0] : G[r.id][0];
+const MAX = 1400;
+
+function newGame(lv) {
+  S = { lv, cur: null, qs: 0, p: {}, got: [], wrong: [], gone: null, ok: false, note: '', order: [], pts: 0, score: 0, t0: Date.now(), tEnd: 0, won: false, tiles: [], pick: [], wTry: 0, wMsg: '', menu: false };
+  render();
+}
+function curQ() {
+  const r = room(S.cur);
+  if (S.cur === 'exit') return S.qs === 0 ? r.q : null;
+  if (S.qs === 0) return { t: r.t, o: r.ops.map((k, i) => [G[k][0], i ? 'Não é essa. ' + G[k][1] : '']), why: G[r.id][1] };
+  if (S.qs === 1) return r.q;
+  return null;
+}
+function newQ() {
+  S.wrong = []; S.gone = null; S.ok = false; S.note = ''; S.pts = 0;
+  const q = curQ(); S.order = q ? sh(q.o.map((_, i) => i)) : [];
+  if (S.cur === 'exit' && S.qs === 1) { S.tiles = sh([...lvOf().word].map((_, i) => i)); S.pick = []; S.wMsg = ''; }
+}
+function open(id) { S.cur = id; S.qs = prog(id); newQ(); render(true); }
+function answer(i) {
+  const q = curQ();
+  if (!q || S.ok || S.wrong.includes(i) || S.gone === i) return;
+  if (i === 0) {
+    S.pts = Math.max(20, 100 - 30 * S.wrong.length - (S.gone != null ? 20 : 0));
+    S.score += S.pts; S.ok = true; S.note = '';
+    S.p[S.cur] = prog(S.cur) + 1;
+    if (S.cur !== 'exit' && S.p[S.cur] === 2) S.got.push(room(S.cur).L);
+  } else { S.wrong.push(i); S.note = q.o[i][1] || 'Essa não é a resposta.'; }
+  render(true);
+}
+function hint() {
+  const q = curQ(); if (!q || S.ok || S.gone != null) return;
+  const c = S.order.filter(i => i && !S.wrong.includes(i)); if (!c.length) return;
+  S.gone = c[Math.floor(Math.random() * c.length)]; render(true);
+}
+function next() {
+  if (S.cur === 'exit') { S.qs = 1; newQ(); }
+  else if (prog(S.cur) >= 2) S.cur = null;
+  else { S.qs = 1; newQ(); }
+  render(true);
+}
+function tile(j) {
+  const w = lvOf().word;
+  if (S.pick.includes(j) || S.pick.length >= w.length) return;
+  S.pick.push(j); S.wMsg = '';
+  if (S.pick.length === w.length) {
+    if (S.pick.map(k => w[k]).join('') === w) {
+      S.score += S.wTry ? 60 : 100; S.p.exit = 2; S.won = true; S.tEnd = Date.now(); S.cur = null;
+    } else { S.wTry++; S.wMsg = 'Essa ordem não forma a palavra. Tente de novo!'; S.pick = []; }
+  }
+  render(true);
+}
+
+/* ---------- Mapa ---------- */
+function roomG(r) {
+  const hx = r.hx ?? r.x, hy = r.hy ?? r.y, h = r.h ?? 60;
+  const hl = r.d === 'vac' ? `<ellipse class="hl" cx="${r.x}" cy="${r.y}" rx="${r.rx + 14}" ry="${r.ry + 14}" fill="#fff" fill-opacity=".28"/>` : `<circle class="hl" cx="${hx}" cy="${hy}" r="${h}" fill="#fff" fill-opacity=".28"/>`;
+  return `<g class="room" data-open="${r.id}" tabindex="0" role="button">${hl}<circle cx="${r.bx}" cy="${r.by}" r="24" fill="transparent"/>${r.id === 'exit' ? door(r.x, r.y) : draw(r)}</g>`;
+}
+function drawArt() {
+  const k = S ? S.lv : 'f'; if (drawn === k) return; drawn = k;
+  const lv = LV[k], rs = [...lv.rooms].sort((a, b) => (b.d === 'vac') - (a.d === 'vac'));
+  $('art').innerHTML = (k === 'f' ? artA() : artV()) + rs.map(roomG).join('') + roomG(lv.exit);
+  subX = null; placeSub(...lv.start);
+}
+function placeSub(x, y) {
+  const s = $('sub'), now = subX == null;
+  if (subX === x && subY === y) return;
+  if (!now && x !== subX) dir = x < subX ? -1 : 1;
+  $('subin').setAttribute('transform', `scale(${dir},1)`);
+  if (now) s.style.transition = 'none';
+  s.style.transform = `translate(${x}px,${y}px)`;
+  if (now) { s.getBoundingClientRect(); s.style.transition = ''; }
+  subX = x; subY = y;
+}
+const lockIc = (x, y) => `<rect x="${x - 8}" y="${y - 2}" width="16" height="12" rx="2" fill="#14212b"/><path d="M${x - 5},${y - 2} v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#14212b" stroke-width="3"/>`;
+const arrowIc = (x, y) => `<path d="M${x - 9},${y} h16 m-6,-7 l7,7 l-7,7" fill="none" stroke="#14212b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+function marks() {
+  if (!S) return '';
+  const lv = lvOf();
+  return [...lv.rooms, lv.exit].map(r => {
+    const p = prog(r.id), ex = r.id === 'exit', open = allDone();
+    let f = '#ffd23f', ic;
+    if (ex) { f = open ? '#ffd23f' : '#ff8080'; ic = open ? arrowIc(r.bx, r.by) : lockIc(r.bx, r.by); }
+    else { if (p >= 2) f = '#5ce1a8'; else if (p === 1) f = '#ffffff'; ic = `<text x="${r.bx}" y="${r.by + 8}" text-anchor="middle" class="bt">${p >= 2 ? r.L : '?'}</text>`; }
+    const lb = ex ? 'Saída' : p >= 1 ? G[r.id][0] : '';
+    return `${S.cur === r.id ? `<circle class="pulse" cx="${r.bx}" cy="${r.by}" r="20" fill="none" stroke="#ffd23f" stroke-width="4"/>` : ''}<circle cx="${r.bx}" cy="${r.by}" r="20" fill="${f}" stroke="#14212b" stroke-width="3"/>${ic}${lb ? `<text class="lbl" x="${r.bx}" y="${r.by + 46}" text-anchor="middle">${lb}</text>` : ''}`;
+  }).join('');
+}
+
+/* ---------- Painel ---------- */
+function mapV() {
+  if (!S) return '<p>Escolha um nível para começar.</p>';
+  const lv = lvOf(), n = lv.rooms.filter(r => prog(r.id) >= 2).length;
+  const items = lv.rooms.map((r, i) => { const p = prog(r.id); return `<button class="it" data-open="${r.id}"><span class="dot ${p >= 2 ? 'ok' : p === 1 ? 'half' : ''}">${p >= 2 ? r.L : '?'}</span>${p >= 1 ? G[r.id][0] : 'Estrutura misteriosa ' + (i + 1)}</button>`; }).join('');
+  const done = allDone();
+  return `<h2>Sua missão</h2>
+<p>Um raio do laboratório encolheu você! Agora você pilota um minissubmarino dentro de uma <b>${lv.cel}</b>.</p>
+<p>Cada estrutura com <b>?</b> guarda uma letra da senha da saída. Toque nela, descubra quem ela é pela pista e responda à pergunta dela.</p>
+<p class="step">${n} de ${lv.rooms.length} letras encontradas</p>
+<div class="list">${items}<button class="it" data-open="exit"><span class="dot ${done ? '' : 'lock'}">${done ? '→' : '×'}</span>Saída: ${G[lv.exit.name][0].toLowerCase()}</button></div>`;
+}
+function roomV() {
+  const r = room(S.cur), ex = S.cur === 'exit', p = prog(S.cur);
+  const head = '<button class="back" data-back>← Voltar ao mapa</button>';
+  if (ex && !allDone()) {
+    const n = lvOf().rooms.filter(x => prog(x.id) < 2).length;
+    return head + `<h2>Saída trancada</h2><p class="q">A ${nm(r).toLowerCase()} só abre com a senha completa. ${n > 1 ? `Faltam ${n} letras.` : 'Falta 1 letra.'}</p><p>Visite as estruturas com <b>?</b> no mapa.</p>`;
+  }
+  if (!ex && S.qs >= 2) return head + `<h2>${nm(r)}</h2><p class="q">${G[r.id][1]}</p><p>Letra da senha: <span class="big">${r.L}</span></p>`;
+  if (ex && S.qs === 1) return head + wordV();
+  const q = curQ();
+  const title = ex || p >= 1 ? nm(r) : 'Estrutura misteriosa';
+  const st = ex ? 'Última porta · responda para destrancar' : S.qs === 0 ? 'Pista 1 de 2 · Quem sou eu?' : 'Pista 2 de 2 · Pergunta da sala';
+  const opts = S.order.map(i => {
+    const c = S.ok && i === 0 ? 'yes' : S.wrong.includes(i) ? 'no' : S.gone === i ? 'gone' : '';
+    return `<button class="opt ${c}" data-a="${i}" ${S.ok || c ? 'disabled' : ''}>${q.o[i][0]}</button>`;
+  }).join('');
+  const canHint = !S.ok && S.gone == null && S.order.some(i => i && !S.wrong.includes(i));
+  const nx = ex ? 'Montar a senha' : S.qs === 0 ? 'Próxima pista' : `Voltar ao mapa com a letra ${r.L}`;
+  let fb = '';
+  if (S.ok) fb = `<div class="fb good"><b>${S.qs === 0 && !ex ? 'Isso mesmo!' : 'Acertou!'} +${S.pts} pontos</b><p>${q.why}</p><button class="btn" data-next>${nx}</button></div>`;
+  else if (S.note) fb = `<div class="fb bad"><b>Ainda não.</b><p>${S.note}</p><p>Tente outra alternativa.</p></div>`;
+  return head + `<h2>${title}</h2><p class="step">${st}</p><p class="q">${S.qs === 0 && !ex ? '“' + q.t + '”' : q.t}</p><div>${opts}</div>${canHint ? '<div class="tools"><button class="btn ghost" data-hint>Dica: eliminar uma alternativa (−20)</button></div>' : ''}<div aria-live="polite">${fb}</div>`;
+}
+function wordV() {
+  const lv = lvOf(), w = lv.word;
+  return `<h2>${G[lv.exit.name][0]}</h2><p class="step">Monte a senha</p>
+<p class="q">Ponha as letras na ordem certa. Pista: ${lv.clue}</p>
+<div class="word">${[...w].map((_, i) => `<span>${S.pick[i] != null ? w[S.pick[i]] : ''}</span>`).join('')}</div>
+<div class="tiles">${S.tiles.map(j => `<button data-tile="${j}" ${S.pick.includes(j) ? 'disabled' : ''}>${w[j]}</button>`).join('')}</div>
+<div class="tools"><button class="btn ghost" data-del ${S.pick.length ? '' : 'disabled'}>Apagar a última</button></div>
+<div aria-live="polite">${S.wMsg ? `<div class="fb bad"><b>Quase!</b><p>${S.wMsg}</p></div>` : ''}</div>`;
+}
+const miniA = '<svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="40" rx="54" ry="34" fill="#ffd7e1" stroke="#ff6f91" stroke-width="5"/><circle cx="60" cy="40" r="14" fill="#9b7be0" stroke="#5b3ea8" stroke-width="3"/><ellipse cx="30" cy="32" rx="11" ry="5.5" fill="#ff9a52" stroke="#c4561c" stroke-width="2"/><circle cx="88" cy="52" r="6" fill="#2bb3a3" stroke="#147a70" stroke-width="2"/><path d="M80 22 q14 -4 20 6" stroke="#f0b429" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+const miniV = '<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="4" y="4" width="112" height="72" rx="12" fill="#b9dd9c" stroke="#2f7d3a" stroke-width="5"/><rect x="11" y="11" width="98" height="58" rx="8" fill="#eaf6dc"/><ellipse cx="68" cy="42" rx="28" ry="18" fill="#a6dcf0" stroke="#4f9fc0" stroke-width="2"/><circle cx="27" cy="27" r="10" fill="#9b7be0" stroke="#5b3ea8" stroke-width="2"/><ellipse cx="98" cy="21" rx="9" ry="5" fill="#55b85a" stroke="#2e7d32" stroke-width="1.5"/><ellipse cx="26" cy="56" rx="9" ry="5" fill="#55b85a" stroke="#2e7d32" stroke-width="1.5"/></svg>';
+function introV() {
+  return `<h2>Fuja da Célula</h2>
+<p>Um raio do laboratório encolheu você até o tamanho de uma molécula! Agora você pilota um minissubmarino dentro de uma célula.</p>
+<p>Descubra as organelas pelas pistas, junte as letras da senha e encontre a saída. Cada pergunta vale até 100 pontos: errar ou pedir dica tira um pouco.</p>
+<div class="lvs">
+<button class="lvb" data-lv="f">${miniA}<b>Fácil</b><span>Célula animal · 3 alternativas por pergunta</span></button>
+<button class="lvb" data-lv="m">${miniV}<b>Médio</b><span>Célula vegetal · 4 alternativas e perguntas mais difíceis</span></button>
+</div>${S && !S.won ? '<button class="btn ghost" data-close>Voltar ao jogo</button>' : ''}`;
+}
+const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.8L12 17.6 6 21l1.3-6.8-5-4.7 6.8-.8z" fill="${on ? '#ffd23f' : 'none'}" stroke="#ffd23f" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function winV() {
+  const lv = lvOf(), pc = S.score / MAX, st = pc >= .85 ? 3 : pc >= .6 ? 2 : 1;
+  const other = S.lv === 'f' ? 'm' : 'f';
+  return `<h2>Você escapou!</h2>
+<div class="stars" aria-label="${st} de 3 estrelas">${[0, 1, 2].map(i => star(i < st)).join('')}</div>
+<p><b>${S.score} de ${MAX} pontos</b> · tempo ${fmt(Math.round((S.tEnd - S.t0) / 1000))} · senha: <b>${lv.word}</b></p>
+<h3>O que você aprendeu</h3>
+<ul class="recap">${[...lv.rooms.map(r => r.id), lv.exit.name].map(k => `<li>${G[k][1]}</li>`).join('')}</ul>
+<div class="tools"><button class="btn" data-lv="${S.lv}">Jogar de novo</button><button class="btn ghost" data-lv="${other}">Jogar o nível ${LV[other].nome.toLowerCase()}</button></div>`;
+}
+
+/* ---------- Tela ---------- */
+function hdr() {
+  $('stats').hidden = !S;
+  $('lvl').textContent = S ? `Nível ${lvOf().nome.toLowerCase()} · ${lvOf().cel}` : '';
+  if (!S) return;
+  $('slots').innerHTML = lvOf().rooms.map((_, i) => `<span class="${S.got[i] ? 'got' : ''}">${S.got[i] || ''}</span>`).join('');
+  $('pts').textContent = S.score;
+  tick();
+}
+function tick() { if (S) $('time').textContent = fmt(Math.round(((S.won ? S.tEnd : Date.now()) - S.t0) / 1000)); }
+function render(focus) {
+  drawArt(); hdr();
+  $('marks').innerHTML = marks();
+  document.querySelectorAll('.room').forEach(g => { const r = room(g.dataset.open); g.setAttribute('aria-label', r.id === 'exit' ? 'Saída' : S && prog(r.id) >= 1 ? G[r.id][0] : 'Estrutura misteriosa'); });
+  if (S) { const r = S.cur && room(S.cur); placeSub(...(r ? [r.bx + 46, r.by + 6] : lvOf().start)); }
+  $('panel').innerHTML = S && S.cur ? roomV() : mapV();
+  if (!S || S.menu) { $('box').innerHTML = introV(); $('ov').hidden = false; }
+  else if (S.won) { $('box').innerHTML = winV(); $('ov').hidden = false; }
+  else $('ov').hidden = true;
+  if (focus && $('ov').hidden) $('panel').querySelector('button:not(:disabled):not(.back)')?.focus({ preventScroll: true });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-lv],[data-open],[data-a],[data-hint],[data-next],[data-back],[data-tile],[data-del],[data-menu],[data-close]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.lv) { newGame(d.lv); return; }
+  if ('menu' in d) { if (S) { S.menu = true; render(); } return; }
+  if ('close' in d) { if (S) { S.menu = false; render(); } return; }
+  if (!S || S.won || S.menu) return;
+  if (d.open) open(d.open);
+  else if (d.a != null) answer(+d.a);
+  else if ('hint' in d) hint();
+  else if ('next' in d) next();
+  else if ('back' in d) { S.cur = null; render(); }
+  else if (d.tile != null) tile(+d.tile);
+  else if ('del' in d) { S.pick.pop(); S.wMsg = ''; render(true); }
+});
+$('map').addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('.room');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (S && !S.won && !S.menu) open(g.dataset.open); }
+});
+setInterval(() => { if (S && !S.won) tick(); }, 1000);
+
+window.claude?.hot?.snapshot(() => S);
+const boot = d => { if (d && d.lv && LV[d.lv]) S = d; render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

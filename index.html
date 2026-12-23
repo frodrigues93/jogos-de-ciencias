@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos de Ciências</title>
+<meta name="description" content="Jogos educativos de biologia para o ensino fundamental: célula, ecologia e genética (leis de Mendel).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#16233a;color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:28px max(16px,4vw) 40px}
+h1{font:800 clamp(36px,6vw,58px)/1.05 'Baloo 2',sans-serif;color:#ffd23f;margin:0 0 8px}
+p.lead{font-size:18px;color:#c9d6ec;margin:0 0 26px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+a.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border-radius:26px;padding:22px;min-height:200px;transition:transform .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-4px);outline:3px solid #ffd23f;outline-offset:3px}
+.card small{font-weight:800;opacity:.85}
+.card b{font:800 30px/1.05 'Baloo 2',sans-serif}
+.card span{opacity:.92}
+.card em{margin-top:auto;font-style:normal;font-weight:800;align-self:flex-start;background:rgba(255,255,255,.92);color:#16233a;border-radius:99px;padding:6px 16px}
+.c1{background:#0f3346}.c1 b{color:#ff8fab}
+.c2{background:#1f4d2b}.c2 b{color:#f2c230}
+.c3{background:#5b3cc4}.c3 b{color:#ffd23f}
+.c4{background:#2b6a3a}.c4 b{color:#f5d64a}
+footer{margin-top:28px;color:#8fa2c2;font-size:14px}
+@media(prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Jogos de Ciências</h1>
+  <p class="lead">Jogos de biologia para o ensino fundamental. Funcionam no celular e no computador, sem instalar nada. Cada um tem nível fácil e médio.</p>
+  <div class="grid">
+    <a class="card c1" href="celula/"><small>Célula · 12 a 14 anos</small><b>Fuja da Célula</b><span>Pilote um minissubmarino dentro da célula, descubra as organelas e junte a senha para sair.</span><em>Jogar</em></a>
+    <a class="card c2" href="ecossistema/"><small>Ecologia · 12 a 14 anos</small><b>Monte o Ecossistema</b><span>Monte cadeias alimentares e preveja o que acontece quando um ser vivo some.</span><em>Jogar</em></a>
+    <a class="card c3" href="criaturas/"><small>Genética · 9º ano</small><b>Criador de Criaturas</b><span>Atenda pedidos de clientes cruzando glupis: alelos, quadro de Punnett e probabilidade.</span><em>Jogar</em></a>
+    <a class="card c4" href="ervilhas/"><small>Genética · 9º ano</small><b>Laboratório de Ervilhas</b><span>Refaça os experimentos de Mendel: preveja, plante o canteiro e compare com os números dele.</span><em>Jogar</em></a>
+  </div>
+  <footer>Nada é enviado para lugar nenhum: a partida fica só no aparelho e recomeça se a página for recarregada.</footer>
+</div>
+</body>
+</html>
